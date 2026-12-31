@@ -1,0 +1,2444 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07291b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Card Games" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2307291b'/%3E%3Crect x='12' y='12' width='168' height='168' rx='32' fill='none' stroke='%23f5c542' stroke-width='8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='78' font-weight='900' fill='%23f5c542'%3E%E2%99%A0%E2%99%A5%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2307291b'/%3E%3Crect x='12' y='12' width='168' height='168' rx='32' fill='none' stroke='%23f5c542' stroke-width='8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='78' font-weight='900' fill='%23f5c542'%3E%E2%99%A0%E2%99%A5%3C/text%3E%3C/svg%3E" />
+  <title>Card Games — Badam Satti &amp; Gotu Chor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --felt-dark: #062116;
+      --felt-mid: #0c3d28;
+      --felt-light: #145c3e;
+      --gold: #f5c542;
+      --gold-dark: #c9971c;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 20%, var(--felt-light) 0%, var(--felt-mid) 50%, var(--felt-dark) 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .felt-panel {
+      background: rgba(6, 33, 22, 0.82);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #f8d465 0%, #e0a826 100%);
+      color: #1c1404;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(245, 197, 66, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .gold-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(245, 197, 66, 0.45);
+      filter: brightness(1.04);
+    }
+    .gold-btn:active:not(:disabled) { transform: scale(0.98); }
+    .gold-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Playing Card Styles */
+    .playing-card {
+      width: 56px;
+      height: 82px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      color: #111827;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 5px;
+      user-select: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .playing-card {
+        width: 66px;
+        height: 96px;
+        padding: 5px 6px;
+      }
+    }
+    .playing-card.red { color: #dc2626; }
+    .playing-card.black { color: #111827; }
+    .playing-card.joker {
+      background: linear-gradient(145deg, #4c1d95 0%, #6d28d9 52%, #3b0764 100%);
+      color: #fde047;
+      border: 2px solid #f5c542;
+    }
+    .playing-card.playable {
+      cursor: pointer;
+      border-color: #f5c542;
+      box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.65), 0 6px 14px rgba(0, 0, 0, 0.45);
+      transform: translateY(-6px);
+    }
+    .playing-card.playable:hover {
+      transform: translateY(-12px) scale(1.04);
+      box-shadow: 0 0 0 3px #f5c542, 0 10px 20px rgba(0, 0, 0, 0.55);
+    }
+    .playing-card.selected-card {
+      cursor: pointer;
+      transform: translateY(-14px) scale(1.06);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px #38bdf8, 0 0 20px rgba(56, 189, 248, 0.8);
+      z-index: 15;
+    }
+    .playing-card.selected-joker {
+      transform: translateY(-14px) scale(1.06);
+      box-shadow: 0 0 0 3px #fde047, 0 0 20px rgba(250, 204, 21, 0.85);
+      z-index: 15;
+    }
+    .playing-card.invalid-shake {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px #ef4444, 0 0 20px rgba(239, 68, 68, 0.9) !important;
+      animation: invalidShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+      z-index: 25;
+    }
+    @keyframes invalidShake {
+      10%, 90% { transform: translateY(-10px) translateX(-4px); }
+      20%, 80% { transform: translateY(-10px) translateX(5px); }
+      30%, 50%, 70% { transform: translateY(-10px) translateX(-6px); }
+      40%, 60% { transform: translateY(-10px) translateX(6px); }
+    }
+    .playing-card.disabled-card {
+      opacity: 0.72;
+      cursor: default;
+    }
+    .new-badge {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 99px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      animation: pulseBadge 1.2s infinite;
+      z-index: 20;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .card-back {
+      width: 52px;
+      height: 76px;
+      border-radius: 9px;
+      background: repeating-linear-gradient(
+        45deg,
+        #1e3a8a,
+        #1e3a8a 6px,
+        #1d4ed8 6px,
+        #1d4ed8 12px
+      );
+      border: 2px solid #f8fafc;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .card-back {
+        width: 60px;
+        height: 86px;
+      }
+    }
+    .card-back.pickable {
+      cursor: pointer;
+      border-color: #f5c542;
+    }
+    .card-back.pickable:hover {
+      transform: translateY(-14px) scale(1.06);
+      box-shadow: 0 0 16px rgba(245, 197, 66, 0.85);
+      z-index: 20;
+    }
+
+    /* Board Slot Styles for Badam Satti */
+    .board-slot {
+      width: 34px;
+      height: 48px;
+      border-radius: 6px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .board-slot {
+        width: 44px;
+        height: 60px;
+        font-size: 13px;
+      }
+    }
+    .board-slot.vertical-slot {
+      width: 100%;
+      height: 30px;
+      flex-direction: row;
+      gap: 4px;
+      font-size: 12px;
+    }
+    @media (min-width: 640px) {
+      .board-slot.vertical-slot {
+        height: 34px;
+        font-size: 13px;
+      }
+    }
+    .board-slot.filled {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .board-slot.filled.joker-slot {
+      background: linear-gradient(145deg, #581c87, #7e22ce);
+      border: 2px solid #f5c542;
+      color: #fde047 !important;
+    }
+    .board-slot.joker-target {
+      border: 2px solid #f5c542;
+      background: rgba(245, 197, 66, 0.25);
+      cursor: pointer;
+      animation: pulseGold 1.1s infinite;
+    }
+    .board-slot.joker-target:hover {
+      background: rgba(245, 197, 66, 0.5);
+      transform: scale(1.06);
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0.7); }
+      50% { box-shadow: 0 0 12px 3px rgba(245, 197, 66, 0.9); }
+    }
+
+    /* Thinking Dots Animation */
+    .thinking-dots span {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fde047;
+      margin: 0 1px;
+      animation: bounceDot 1.2s infinite ease-in-out both;
+    }
+    .thinking-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .thinking-dots span:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.3); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .toast-enter { animation: slideDown 0.25s ease-out; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pop-in { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .thin-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 99px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(245, 197, 66, 0.45); border-radius: 99px; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Persistent Mobile-App Top Header -->
+  <header class="w-full felt-panel border-b border-yellow-500/30 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <!-- Brand / Home -->
+      <div class="flex items-center gap-2 cursor-pointer" onclick="app.confirmLeaveToHome()">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-base shadow-md">
+          ♠♥
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-yellow-300">Card Games</h1>
+          <div class="flex items-center gap-1.5">
+            <span id="conn-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="conn-text" class="text-[10px] text-emerald-200/80">Connecting...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persistent Audio & App Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Music Toggle + Volume -->
+        <div class="relative flex items-center">
+          <button id="btn-music" onclick="audioEngine.toggleMusic()" title="Toggle Background Music"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-900/90 hover:bg-emerald-800 border border-emerald-600/50 text-emerald-100 flex items-center gap-1 transition">
+            <span id="music-icon">🎵</span>
+            <span class="hidden sm:inline" id="music-label">Music: Off</span>
+          </button>
+          <button onclick="app.toggleVolumePopover()" title="Music Volume"
+            class="ml-1 px-1.5 py-1.5 rounded-xl text-xs bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-700/50 text-emerald-200">
+            🎚️
+          </button>
+          <div id="volume-popover" class="hidden absolute right-0 top-11 felt-panel rounded-xl p-3 w-44 shadow-2xl z-50 border border-yellow-400/40">
+            <div class="text-[11px] font-bold text-yellow-300 mb-1.5 flex justify-between">
+              <span>Music Volume</span>
+              <span id="vol-pct">35%</span>
+            </div>
+            <input type="range" min="0" max="100" value="35" oninput="audioEngine.setMusicVolume(this.value)"
+              class="w-full accent-yellow-400 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- SFX Toggle -->
+        <button id="btn-sfx" onclick="audioEngine.toggleSfx()" title="Toggle Sound Effects"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-900/90 hover:bg-emerald-800 border border-emerald-600/50 text-emerald-100 flex items-center gap-1 transition">
+          <span id="sfx-icon">🔊</span>
+          <span class="hidden sm:inline" id="sfx-label">SFX: On</span>
+        </button>
+
+        <!-- Rules Button -->
+        <button onclick="app.openRulesModal()"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-emerald-50 transition">
+          Rules
+        </button>
+
+        <!-- Home / Leave Button -->
+        <button id="btn-home" onclick="app.confirmLeaveToHome()" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-700/85 hover:bg-rose-600 text-white transition">
+          Home
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Banner / Toast Area -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-xl pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Full-Screen High-DPI Crackers / Fireworks Celebration Canvas -->
+  <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-[60] hidden"></canvas>
+
+  <!-- Main Content Container -->
+  <main id="app-root" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col">
+    <!-- Dynamic views render here -->
+  </main>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="felt-panel rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-yellow-500/25 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-yellow-300">Game Rules &amp; Variants</h2>
+        <button onclick="app.closeRulesModal()" class="text-emerald-200 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 text-sm text-emerald-50/90 leading-relaxed">
+        <section>
+          <h3 class="text-base font-bold text-yellow-300 mb-1.5">1. Badam Satti (3–7 Players)</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Equal Card Distribution (Satti Removal):</strong> Standard 52-card deck: 3 players removes 7♥ (17 each); 4 players deals all 52 (13 each); 5 players removes 7♥ &amp; 7♠ (10 each); 6 players removes all four 7s (8 each); 7 players removes 7♥, 7♠, 7♦ (7 each). Removed 7s are pre-placed open on the board. With Jokers enabled, sevens are removed automatically by <code>totalCards % numPlayers</code>.</li>
+            <li><strong>Horizontal or Vertical Board:</strong> Switch live anytime between 4 horizontal suit rows (A ← 7 → K) or 4 vertical suit columns side-by-side.</li>
+            <li><strong>Variant A — "I Will Win" Call:</strong> After seeing your cards, call "I Will Win!" for negative bonus points (default -50) if you finish 1st, or positive penalty points (default +50) if you lose.</li>
+            <li><strong>Variant B — Luck-Based Joker Override (आडवून धरलाय):</strong> 1, 2, or 3 Jokers are shuffled in. Tap a Joker to highlight valid empty slots; placing it on a blocked slot immediately reveals and discards that blocked card from whoever holds it.</li>
+            <li><strong>Match Winner:</strong> Played over 1–15 rounds (default 7). Most rounds won wins; tie-breaker is lowest total points.</li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="text-base font-bold text-yellow-300 mb-1.5">2. Gotu Chor &amp; Joker Chor (2–6 Players)</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>4 Deck Variants:</strong> Classic Gotu Chor (51 cards, 1 Jack removed), Single Jack Chor (49 cards, only J♥), 1-Joker Chor (53 cards, all 4 Jacks + 1 Joker), and <strong>3-Jokers Chor</strong> (55 cards, all 4 Jacks + 3 Jokers where any 2 Jokers pair up, leaving 1 unpaired Joker as Chor).</li>
+            <li><strong>Manual Pair Clearing &amp; Visible Pick:</strong> At round start, tap matching cards in your hand to discard pairs. On your turn, pick a hidden card from the next player—see the exact card you picked with a glowing <strong>NEW</strong> badge, manually discard any resulting pair, then tap <strong>End Turn</strong>. (Optional Auto-Pair toggle available in Setup).</li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="text-base font-bold text-yellow-300 mb-1.5">3. AI Difficulty &amp; Thinking Time</h3>
+          <p>Choose from 5 AI difficulties (<strong>Rookie, Easy, Medium, Difficult, Legendary</strong>), customize every AI player's name, and pick AI thinking speed (Fast ~1.5s, Normal ~3s, or Realistic ~5s).</p>
+        </section>
+      </div>
+      <div class="px-5 py-3 border-t border-yellow-500/20 flex justify-end">
+        <button onclick="app.closeRulesModal()" class="gold-btn px-5 py-2 rounded-xl text-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Confirmation / Info Modal -->
+  <div id="custom-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="felt-panel rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <h3 id="modal-title" class="text-lg font-extrabold text-yellow-300">Confirm</h3>
+      <p id="modal-body" class="text-sm text-emerald-100 leading-relaxed"></p>
+      <div id="modal-actions" class="flex justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // WEB AUDIO API ENGINE (AMBIENT LOUNGE MUSIC + CRISP SFX, 100% OFFLINE)
+    // =========================================================================
+    const audioEngine = {
+      ctx: null,
+      musicOn: false,
+      sfxOn: true,
+      musicVolume: 0.35,
+      musicGain: null,
+      musicTimer: null,
+      stepIndex: 0,
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+          this.musicGain = this.ctx.createGain();
+          this.musicGain.gain.value = this.musicVolume * 0.25;
+          this.musicGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      setMusicVolume(pct) {
+        const v = Math.max(0, Math.min(100, Number(pct)));
+        this.musicVolume = v / 100;
+        const lbl = document.getElementById('vol-pct');
+        if (lbl) lbl.textContent = `${v}%`;
+        if (this.musicGain && this.ctx) {
+          this.musicGain.gain.setTargetAtTime(this.musicVolume * 0.25, this.ctx.currentTime, 0.08);
+        }
+      },
+
+      toggleMusic() {
+        this.ensureCtx();
+        this.musicOn = !this.musicOn;
+        this.updateButtons();
+        if (this.musicOn) {
+          this.startMusicLoop();
+        } else {
+          this.stopMusicLoop();
+        }
+      },
+
+      toggleSfx() {
+        this.ensureCtx();
+        this.sfxOn = !this.sfxOn;
+        this.updateButtons();
+        if (this.sfxOn) this.play('click');
+      },
+
+      updateButtons() {
+        const mLabel = document.getElementById('music-label');
+        const mBtn = document.getElementById('btn-music');
+        if (mLabel) mLabel.textContent = this.musicOn ? 'Music: On' : 'Music: Off';
+        if (mBtn) {
+          mBtn.classList.toggle('border-yellow-400', this.musicOn);
+          mBtn.classList.toggle('text-yellow-200', this.musicOn);
+        }
+        const sIcon = document.getElementById('sfx-icon');
+        const sLabel = document.getElementById('sfx-label');
+        if (sIcon) sIcon.textContent = this.sfxOn ? '🔊' : '🔇';
+        if (sLabel) sLabel.textContent = this.sfxOn ? 'SFX: On' : 'SFX: Off';
+      },
+
+      startMusicLoop() {
+        if (this.musicTimer) return;
+        // Relaxing chill lounge chord progression (Cmaj7 -> Am7 -> Fmaj7 -> G6)
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 329.63]  // G6
+        ];
+        const bassNotes = [130.81, 110.00, 87.31, 98.00];
+        const melodyScale = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77];
+
+        const playBar = () => {
+          if (!this.musicOn) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const bar = this.stepIndex % 4;
+
+          // Warm electric-piano-like pad chord
+          chords[bar].forEach((freq) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.14, now + 0.35);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 2.3);
+            osc.connect(g);
+            g.connect(this.musicGain);
+            osc.start(now);
+            osc.stop(now + 2.35);
+          });
+
+          // Gentle warm bass
+          const bass = ctx.createOscillator();
+          const bg = ctx.createGain();
+          bass.type = 'triangle';
+          bass.frequency.setValueAtTime(bassNotes[bar], now);
+          bg.gain.setValueAtTime(0.0001, now);
+          bg.gain.linearRampToValueAtTime(0.22, now + 0.12);
+          bg.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+          bass.connect(bg);
+          bg.connect(this.musicGain);
+          bass.start(now);
+          bass.stop(now + 2.25);
+
+          // Soft plucked melody notes (2 plucks per bar)
+          [0.5, 1.35].forEach((offset) => {
+            const note = melodyScale[(this.stepIndex * 3 + Math.floor(offset * 4)) % melodyScale.length];
+            const m = ctx.createOscillator();
+            const mg = ctx.createGain();
+            m.type = 'sine';
+            m.frequency.setValueAtTime(note, now + offset);
+            mg.gain.setValueAtTime(0.0001, now + offset);
+            mg.gain.linearRampToValueAtTime(0.11, now + offset + 0.03);
+            mg.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.75);
+            m.connect(mg);
+            mg.connect(this.musicGain);
+            m.start(now + offset);
+            m.stop(now + offset + 0.8);
+          });
+
+          this.stepIndex++;
+        };
+
+        playBar();
+        this.musicTimer = setInterval(playBar, 2400);
+      },
+
+      stopMusicLoop() {
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+      },
+
+      play(type) {
+        if (!this.sfxOn) return;
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const tone = (freq, dur, wave = 'sine', vol = 0.15, delay = 0) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + delay);
+          g.gain.setValueAtTime(0.0001, now + delay);
+          g.gain.linearRampToValueAtTime(vol, now + delay + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur + 0.02);
+        };
+
+        if (type === 'click') {
+          tone(520, 0.06, 'sine', 0.08);
+        } else if (type === 'card') {
+          tone(340, 0.07, 'triangle', 0.14);
+          tone(510, 0.06, 'sine', 0.09, 0.03);
+        } else if (type === 'pick') {
+          tone(440, 0.08, 'sine', 0.12);
+          tone(660, 0.11, 'sine', 0.13, 0.06);
+        } else if (type === 'pair') {
+          tone(523.25, 0.11, 'sine', 0.14, 0);
+          tone(659.25, 0.11, 'sine', 0.14, 0.07);
+          tone(783.99, 0.18, 'sine', 0.16, 0.14);
+        } else if (type === 'joker') {
+          tone(392, 0.12, 'sawtooth', 0.1, 0);
+          tone(587, 0.14, 'triangle', 0.14, 0.08);
+          tone(880, 0.25, 'sine', 0.16, 0.16);
+        } else if (type === 'pass') {
+          tone(260, 0.12, 'triangle', 0.1, 0);
+          tone(210, 0.14, 'triangle', 0.09, 0.08);
+        } else if (type === 'error') {
+          tone(190, 0.14, 'sawtooth', 0.09, 0);
+          tone(155, 0.16, 'sawtooth', 0.09, 0.1);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, 'triangle', 0.16, i * 0.1));
+        } else if (type === 'lose') {
+          [349.23, 311.13, 277.18, 220].forEach((f, i) => tone(f, 0.22, 'sawtooth', 0.1, i * 0.12));
+        } else if (type === 'firework_launch') {
+          // Rising whistle whoosh
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.35);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.045, now + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else if (type === 'firework_burst') {
+          // Filtered white-noise pop + crackle sparkles
+          const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.065));
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(900 + Math.random() * 700, now);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.18, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          noise.connect(filter);
+          filter.connect(g);
+          g.connect(ctx.destination);
+          noise.start(now);
+          // Secondary crisp crackle pops
+          for (let c = 0; c < 3; c++) {
+            tone(1400 + Math.random() * 1400, 0.035, 'square', 0.03, 0.08 + c * 0.055);
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // HIGH-DPI CRACKERS & FIREWORKS CELEBRATION ENGINE
+    // =========================================================================
+    const fireworksEngine = {
+      canvas: null,
+      ctx: null,
+      rafId: null,
+      spawnTimer: null,
+      active: false,
+      grandMode: false,
+      rockets: [],
+      particles: [],
+      confetti: [],
+      colors: ['#f5c542', '#ff3b5c', '#10b981', '#06b6d4', '#e879f9', '#fb923c', '#fde047'],
+
+      resize() {
+        if (!this.canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.floor(window.innerWidth * dpr);
+        this.canvas.height = Math.floor(window.innerHeight * dpr);
+        if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      },
+
+      start(grand = false) {
+        this.canvas = document.getElementById('fireworks-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        this.stop();
+        this.active = true;
+        this.grandMode = grand;
+        this.canvas.classList.remove('hidden');
+        this.resize();
+        window.addEventListener('resize', this._boundResize);
+
+        // Initial immediate wave of rockets + confetti
+        const initialCount = grand ? 5 : 3;
+        for (let i = 0; i < initialCount; i++) {
+          setTimeout(() => {
+            if (this.active) this.launchRocket();
+          }, i * 180);
+        }
+        this.spawnConfettiBurst(grand ? 75 : 40);
+
+        // Continuous waves for grand match win, or a few festive waves for round win
+        let waves = 0;
+        const maxWaves = grand ? 999 : 4;
+        this.spawnTimer = setInterval(() => {
+          if (!this.active) return;
+          waves++;
+          if (waves > maxWaves) {
+            clearInterval(this.spawnTimer);
+            this.spawnTimer = null;
+            return;
+          }
+          this.launchRocket();
+          if (grand && Math.random() < 0.65) {
+            setTimeout(() => { if (this.active) this.launchRocket(); }, 220);
+          }
+        }, grand ? 750 : 950);
+
+        this.loop();
+      },
+
+      stop() {
+        this.active = false;
+        if (this.rafId) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        if (this.spawnTimer) {
+          clearInterval(this.spawnTimer);
+          this.spawnTimer = null;
+        }
+        window.removeEventListener('resize', this._boundResize);
+        this.rockets = [];
+        this.particles = [];
+        this.confetti = [];
+        if (this.ctx && this.canvas) {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          this.canvas.classList.add('hidden');
+        }
+      },
+
+      launchRocket() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const x = w * (0.15 + Math.random() * 0.7);
+        const targetY = h * (0.14 + Math.random() * 0.34);
+        const color = this.colors[Math.floor(Math.random() * this.colors.length)];
+        this.rockets.push({
+          x,
+          y: h + 10,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -(9.5 + Math.random() * 4.5),
+          targetY,
+          color,
+          trail: []
+        });
+        audioEngine.play('firework_launch');
+      },
+
+      explode(x, y, baseColor) {
+        audioEngine.play('firework_burst');
+        const count = this.grandMode ? 68 : 48;
+        const secondaryColor = this.colors[Math.floor(Math.random() * this.colors.length)];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          const speed = 1.8 + Math.random() * 5.6;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.012 + Math.random() * 0.014,
+            color: i % 3 === 0 ? secondaryColor : baseColor,
+            size: 2 + Math.random() * 2.2,
+            crackle: Math.random() < 0.35
+          });
+        }
+      },
+
+      spawnConfettiBurst(count) {
+        const w = window.innerWidth;
+        for (let i = 0; i < count; i++) {
+          this.confetti.push({
+            x: Math.random() * w,
+            y: -20 - Math.random() * 140,
+            vx: (Math.random() - 0.5) * 2.5,
+            vy: 2.2 + Math.random() * 3.4,
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 10,
+            w: 6 + Math.random() * 5,
+            h: 4 + Math.random() * 4,
+            color: this.colors[Math.floor(Math.random() * this.colors.length)],
+            alpha: 1
+          });
+        }
+      },
+
+      loop() {
+        if (!this.active || !this.ctx) return;
+        const ctx = this.ctx;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Update & draw rockets
+        for (let i = this.rockets.length - 1; i >= 0; i--) {
+          const r = this.rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 8) r.trail.shift();
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.12;
+
+          // Sparkling rocket trail
+          for (let t = 0; t < r.trail.length; t++) {
+            const pt = r.trail[t];
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 1.5 + t * 0.25, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(253, 224, 71, ${(t + 1) / r.trail.length * 0.7})`;
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+          if (r.y <= r.targetY || r.vy >= 0) {
+            this.explode(r.x, r.y, r.color);
+            this.rockets.splice(i, 1);
+          }
+        }
+
+        // Update & draw firework particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.982;
+          p.vy = p.vy * 0.982 + 0.065; // gravity
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.crackle && Math.random() < 0.35 ? '#ffffff' : p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Update & draw festive confetti
+        for (let i = this.confetti.length - 1; i >= 0; i--) {
+          const c = this.confetti[i];
+          c.x += c.vx;
+          c.y += c.vy;
+          c.rot += c.vrot;
+          if (c.y > h + 20) {
+            this.confetti.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate((c.rot * Math.PI) / 180);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
+        }
+
+        this.rafId = requestAnimationFrame(() => this.loop());
+      }
+    };
+    fireworksEngine._boundResize = () => fireworksEngine.resize();
+
+    // Inject dynamic Web App Manifest blob for clean PWA "Add to Home Screen" install
+    (function injectPwaManifest() {
+      try {
+        const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2307291b'/%3E%3Crect x='28' y='28' width='456' height='456' rx='88' fill='none' stroke='%23f5c542' stroke-width='20'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='210' font-weight='900' fill='%23f5c542'%3E%E2%99%A0%E2%99%A5%3C/text%3E%3C/svg%3E";
+        const manifest = {
+          name: 'Card Games — Badam Satti & Gotu Chor',
+          short_name: 'Card Games',
+          description: 'Offline & Online Badam Satti and Gotu Chor / Joker Chor card games.',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#062116',
+          theme_color: '#07291b',
+          icons: [{ src: svgIcon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn('Manifest injection skipped:', e);
+      }
+    })();
+
+    // =========================================================================
+    // CONSTANTS & CARD HELPERS
+    // =========================================================================
+    const SUITS = ['H', 'S', 'D', 'C'];
+    const SUIT_SYMBOL = { H: '♥', S: '♠', D: '♦', C: '♣' };
+    const SUIT_COLOR = { H: 'red', D: 'red', S: 'black', C: 'black' };
+    const RANK_LABEL = {
+      1: 'A', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7',
+      8: '8', 9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K'
+    };
+    const DEFAULT_AI_NAMES = ['Aarav', 'Diya', 'Rohan', 'Meera', 'Kabir', 'Ananya'];
+    const DIFFICULTIES = ['Rookie', 'Easy', 'Medium', 'Difficult', 'Legendary'];
+    const AI_SPEEDS = {
+      fast: { label: 'Fast (~1.5s)', min: 1100, max: 1800 },
+      normal: { label: 'Normal (~3s)', min: 2500, max: 3500 },
+      realistic: { label: 'Realistic (~5s)', min: 3500, max: 5200 }
+    };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function cardLabel(card) {
+      if (!card) return '';
+      if (card.type === 'joker') return 'JOKER';
+      return `${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}`;
+    }
+
+    function sortHandBadam(hand) {
+      const suitOrder = { H: 0, S: 1, D: 2, C: 3 };
+      return [...hand].sort((a, b) => {
+        if (a.type === 'joker' && b.type !== 'joker') return 1;
+        if (b.type === 'joker' && a.type !== 'joker') return -1;
+        if (a.type === 'joker' && b.type === 'joker') return a.id.localeCompare(b.id);
+        if (suitOrder[a.suit] !== suitOrder[b.suit]) return suitOrder[a.suit] - suitOrder[b.suit];
+        return a.rank - b.rank;
+      });
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // FIREBASE INITIALIZATION
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let firebaseReady = false;
+
+    async function initFirebase() {
+      const dot = document.getElementById('conn-dot');
+      const txt = document.getElementById('conn-text');
+      if (!firebaseConfig) {
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+        if (txt) txt.textContent = 'Offline Ready';
+        return;
+      }
+      try {
+        fbApp = initializeApp(firebaseConfig);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        if (initialAuthToken) {
+          await signInWithCustomToken(fbAuth, initialAuthToken);
+        } else {
+          await signInAnonymously(fbAuth);
+        }
+
+        onAuthStateChanged(fbAuth, (user) => {
+          currentUser = user;
+          firebaseReady = !!user;
+          if (dot) dot.className = user ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          if (txt) txt.textContent = user ? 'Online Ready' : 'Connecting...';
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+        if (txt) txt.textContent = 'Offline Mode';
+      }
+    }
+
+    // =========================================================================
+    // BADAM SATTI ENGINE
+    // =========================================================================
+    function createBadamSattiRound(players, settings, roundIndex) {
+      const numPlayers = players.length;
+      const deck = [];
+      for (const suit of SUITS) {
+        for (let rank = 1; rank <= 13; rank++) {
+          deck.push({ id: `${suit}-${rank}`, type: 'normal', suit, rank });
+        }
+      }
+      const numJokers = settings.jokerVariant ? Number(settings.jokerCount || 1) : 0;
+      for (let i = 1; i <= numJokers; i++) {
+        deck.push({ id: `JOKER-${i}`, type: 'joker', suit: null, rank: null });
+      }
+
+      let sevensToRemove = 0;
+      if (numJokers === 0) {
+        const standardMap = { 3: 1, 4: 0, 5: 2, 6: 4, 7: 3 };
+        sevensToRemove = standardMap[numPlayers] ?? (deck.length % numPlayers);
+      } else {
+        sevensToRemove = Math.min(deck.length % numPlayers, 4);
+      }
+
+      const removedSevens = SUITS.slice(0, sevensToRemove);
+      const board = {
+        H: { low: null, high: null, slots: {} },
+        S: { low: null, high: null, slots: {} },
+        D: { low: null, high: null, slots: {} },
+        C: { low: null, high: null, slots: {} }
+      };
+
+      const filteredDeck = deck.filter((c) => {
+        if (c.type === 'normal' && c.rank === 7 && removedSevens.includes(c.suit)) {
+          board[c.suit].low = 7;
+          board[c.suit].high = 7;
+          board[c.suit].slots[7] = { type: 'normal', suit: c.suit, rank: 7, byName: 'Table' };
+          return false;
+        }
+        return true;
+      });
+
+      const shuffled = shuffle(filteredDeck);
+      const hands = {};
+      players.forEach((p) => { hands[p.id] = []; });
+      shuffled.forEach((card, idx) => {
+        hands[players[idx % numPlayers].id].push(card);
+      });
+      players.forEach((p) => { hands[p.id] = sortHandBadam(hands[p.id]); });
+
+      let startingTurn = roundIndex % numPlayers;
+      let mustPlaySevenHearts = false;
+      if (!removedSevens.includes('H')) {
+        const holderIdx = players.findIndex((p) =>
+          hands[p.id].some((c) => c.type === 'normal' && c.suit === 'H' && c.rank === 7)
+        );
+        if (holderIdx !== -1) {
+          startingTurn = holderIdx;
+          mustPlaySevenHearts = true;
+        }
+      }
+
+      const winCalls = {};
+      players.forEach((p) => { winCalls[p.id] = null; });
+
+      const prePlacedText = removedSevens.length > 0
+        ? `Pre-placed for equal distribution: ${removedSevens.map((s) => '7' + SUIT_SYMBOL[s]).join(', ')}.`
+        : 'All cards dealt equally. Holder of 7♥ starts the round.';
+
+      return {
+        roundNumber: roundIndex + 1,
+        phase: settings.winCallVariant ? 'win_call' : 'playing',
+        board,
+        hands,
+        turnIndex: startingTurn,
+        mustPlaySevenHearts,
+        removedSevens,
+        winCalls,
+        passLog: [], // tracks which players passed on which open slots (for Legendary AI)
+        lastAction: prePlacedText,
+        roundWinnerId: null,
+        roundSummary: null
+      };
+    }
+
+    function getValidBoardSlots(board, mustPlaySevenHearts) {
+      if (mustPlaySevenHearts) return [{ suit: 'H', rank: 7 }];
+      const slots = [];
+      for (const suit of SUITS) {
+        const track = board[suit];
+        if (track.low === null) {
+          slots.push({ suit, rank: 7 });
+        } else {
+          if (track.low > 1) slots.push({ suit, rank: track.low - 1 });
+          if (track.high < 13) slots.push({ suit, rank: track.high + 1 });
+        }
+      }
+      return slots;
+    }
+
+    function isCardPlayableBadam(card, board, mustPlaySevenHearts) {
+      if (card.type === 'joker') {
+        return !mustPlaySevenHearts && getValidBoardSlots(board, false).length > 0;
+      }
+      if (mustPlaySevenHearts) return card.suit === 'H' && card.rank === 7;
+      const track = board[card.suit];
+      if (track.low === null) return card.rank === 7;
+      return card.rank === track.low - 1 || card.rank === track.high + 1;
+    }
+
+    function cardPointsBadam(card, settings) {
+      if (card.type === 'joker') return 20;
+      if (card.rank === 1) return 1;
+      if (card.rank >= 11) return settings.faceCardsTen ? 10 : card.rank;
+      return card.rank;
+    }
+
+    function evaluateAiWinCall(hand, difficulty) {
+      if (difficulty === 'Rookie') return Math.random() < 0.25;
+      let score = 0;
+      const sevens = hand.filter((c) => c.type === 'normal' && c.rank === 7).length;
+      const nearSevens = hand.filter((c) => c.type === 'normal' && (c.rank === 6 || c.rank === 8)).length;
+      const jokers = hand.filter((c) => c.type === 'joker').length;
+      const extremes = hand.filter((c) => c.type === 'normal' && (c.rank === 1 || c.rank === 13)).length;
+      score += sevens * 2.5 + nearSevens * 1.4 + jokers * 3.2 - extremes * 1.3;
+      const threshold = difficulty === 'Legendary' ? 6.8 : difficulty === 'Difficult' ? 6.2 : 5.5;
+      return score >= threshold;
+    }
+
+    function finishBadamRound(state, winnerId) {
+      const round = state.round;
+      const settings = state.settings;
+      const summary = [];
+
+      state.players.forEach((p) => {
+        const hand = round.hands[p.id] || [];
+        let cardPts = hand.reduce((sum, c) => sum + cardPointsBadam(c, settings), 0);
+        let callDelta = 0;
+        const called = settings.winCallVariant && round.winCalls[p.id] === true;
+
+        if (p.id === winnerId) {
+          p.wins = (p.wins || 0) + 1;
+          cardPts = 0;
+          if (called) callDelta = Number(settings.winCallBonus || -50);
+        } else {
+          if (called) callDelta = Number(settings.winCallPenalty || 50);
+        }
+
+        const totalRoundPts = cardPts + callDelta;
+        p.totalPoints = (p.totalPoints || 0) + totalRoundPts;
+
+        summary.push({
+          id: p.id,
+          name: p.name,
+          isWinner: p.id === winnerId,
+          called,
+          remainingCount: hand.length,
+          cardPts,
+          callDelta,
+          totalRoundPts,
+          cumulativePoints: p.totalPoints,
+          wins: p.wins
+        });
+      });
+
+      round.roundWinnerId = winnerId;
+      round.roundSummary = summary;
+      round.phase = round.roundNumber >= Number(settings.totalRounds) ? 'match_over' : 'round_over';
+    }
+
+    function getMatchStandings(players) {
+      return [...players].sort((a, b) => {
+        if ((b.wins || 0) !== (a.wins || 0)) return (b.wins || 0) - (a.wins || 0);
+        return (a.totalPoints || 0) - (b.totalPoints || 0);
+      });
+    }
+
+    // =========================================================================
+    // GOTU CHOR / JOKER CHOR ENGINE
+    // =========================================================================
+    function isValidPair(cardA, cardB, sameColorOnly) {
+      if (!cardA || !cardB || cardA.id === cardB.id) return false;
+      // Strict Joker rule: a Joker can ONLY pair with another Joker (never with Jacks or any normal card)
+      if (cardA.type === 'joker' || cardB.type === 'joker') {
+        return cardA.type === 'joker' && cardB.type === 'joker';
+      }
+      if (cardA.rank !== cardB.rank) return false;
+      if (sameColorOnly && SUIT_COLOR[cardA.suit] !== SUIT_COLOR[cardB.suit]) return false;
+      return true;
+    }
+
+    function getInvalidPairReason(cardA, cardB, sameColorOnly) {
+      if (!cardA || !cardB || cardA.id === cardB.id) return 'Select two distinct cards to form a pair.';
+      if (cardA.type === 'joker' || cardB.type === 'joker') {
+        return 'Invalid match: A Joker can only pair with another Joker!';
+      }
+      if (cardA.rank !== cardB.rank) {
+        return `Invalid match: ${cardLabel(cardA)} and ${cardLabel(cardB)} do not have the same rank!`;
+      }
+      if (sameColorOnly && SUIT_COLOR[cardA.suit] !== SUIT_COLOR[cardB.suit]) {
+        return `Invalid match: Same-Color Pairs Only is enabled (${cardLabel(cardA)} & ${cardLabel(cardB)} are different colors)!`;
+      }
+      return 'Invalid match!';
+    }
+
+    function canPairGotu(c1, c2, sameColorRequired) {
+      return isValidPair(c1, c2, sameColorRequired);
+    }
+
+    function hasAnyPairInHand(hand, sameColorRequired) {
+      for (let i = 0; i < hand.length; i++) {
+        for (let j = i + 1; j < hand.length; j++) {
+          if (canPairGotu(hand[i], hand[j], sameColorRequired)) return true;
+        }
+      }
+      return false;
+    }
+
+    function discardPairsFromHand(hand, sameColorRequired) {
+      const remaining = [];
+      const discardedPairs = [];
+      const used = new Set();
+      for (let i = 0; i < hand.length; i++) {
+        if (used.has(i)) continue;
+        let matchedIdx = -1;
+        for (let j = i + 1; j < hand.length; j++) {
+          if (used.has(j)) continue;
+          if (canPairGotu(hand[i], hand[j], sameColorRequired)) {
+            matchedIdx = j;
+            break;
+          }
+        }
+        if (matchedIdx !== -1) {
+          used.add(i);
+          used.add(matchedIdx);
+          discardedPairs.push([hand[i], hand[matchedIdx]]);
+        } else {
+          remaining.push(hand[i]);
+        }
+      }
+      return { remaining, discardedPairs };
+    }
+
+    function createGotuChorRound(players, settings, roundIndex) {
+      const deck = [];
+      const variant = settings.gotuVariant || 'classic_gotu';
+      for (const suit of SUITS) {
+        for (let rank = 1; rank <= 13; rank++) {
+          if (variant === 'classic_gotu' && rank === 11 && suit === 'S') continue; // 51 cards
+          if (variant === 'single_jack' && rank === 11 && suit !== 'H') continue; // 49 cards
+          deck.push({ id: `${suit}-${rank}`, type: 'normal', suit, rank });
+        }
+      }
+      if (variant === 'one_joker') {
+        deck.push({ id: 'JOKER-1', type: 'joker', suit: null, rank: null }); // 53 cards
+      } else if (variant === 'three_jokers') {
+        deck.push({ id: 'JOKER-1', type: 'joker', suit: null, rank: null });
+        deck.push({ id: 'JOKER-2', type: 'joker', suit: null, rank: null });
+        deck.push({ id: 'JOKER-3', type: 'joker', suit: null, rank: null }); // 55 cards
+      }
+
+      const shuffled = shuffle(deck);
+      const hands = {};
+      const clearedInitial = {};
+      const shuffledFlags = {}; // tracks if a player shuffled recently (for Difficult/Legendary AI)
+      players.forEach((p) => {
+        hands[p.id] = [];
+        clearedInitial[p.id] = false;
+        shuffledFlags[p.id] = false;
+      });
+      shuffled.forEach((card, idx) => {
+        hands[players[idx % players.length].id].push(card);
+      });
+
+      const safeIds = [];
+      // AI always clears initial pairs immediately; humans clear manually unless autoPair is ON
+      players.forEach((p) => {
+        if (p.isAI || settings.autoPair) {
+          const res = discardPairsFromHand(hands[p.id], settings.sameColorPairs);
+          hands[p.id] = shuffle(res.remaining);
+          clearedInitial[p.id] = true;
+          if (hands[p.id].length === 0) safeIds.push(p.id);
+        }
+      });
+
+      const allCleared = players.every((p) => clearedInitial[p.id]);
+      let turnIndex = roundIndex % players.length;
+      for (let i = 0; i < players.length; i++) {
+        const idx = (turnIndex + i) % players.length;
+        if (hands[players[idx].id].length > 0) {
+          turnIndex = idx;
+          break;
+        }
+      }
+
+      return {
+        roundNumber: roundIndex + 1,
+        phase: allCleared ? 'playing' : 'initial_clear',
+        turnStage: 'pick', // 'pick' | 'match_after_pick'
+        hands,
+        clearedInitial,
+        shuffledFlags,
+        safeIds,
+        turnIndex,
+        pickedCardId: null,
+        pickedCardLabel: null,
+        pickedFromName: null,
+        lastAction: allCleared
+          ? 'Initial pairs cleared! Round begins.'
+          : 'Inspect your hand and tap matching pairs to discard them before the round starts.',
+        loserId: null
+      };
+    }
+
+    function getNextActivePlayerIndex(players, hands, fromIndex) {
+      const n = players.length;
+      for (let step = 1; step < n; step++) {
+        const idx = (fromIndex + step) % n;
+        if ((hands[players[idx].id] || []).length > 0) return idx;
+      }
+      return -1;
+    }
+
+    // =========================================================================
+    // MAIN APPLICATION CONTROLLER
+    // =========================================================================
+    const app = {
+      playerName: 'Player',
+      view: 'home', // 'home' | 'setup' | 'lobby' | 'game'
+      selectedGame: 'badam', // 'badam' | 'gotu'
+      mode: 'offline', // 'offline' | 'online'
+      roomCode: null,
+      roomUnsub: null,
+      state: null,
+      selectedJokerId: null,
+      selectedGotuIds: [], // up to 2 card IDs selected for manual pair matching
+      invalidShakeIds: [], // cards currently showing red invalid-match shake animation
+      invalidShakeTimer: null,
+      aiTimer: null,
+      aiThinkingPlayerId: null,
+      showScoreboardModal: false,
+      boardOrientation: 'horizontal', // 'horizontal' | 'vertical'
+
+      // Default setup configs
+      badamConfig: {
+        numPlayers: 4,
+        totalRounds: 7,
+        winCallVariant: true,
+        winCallBonus: -50,
+        winCallPenalty: 50,
+        jokerVariant: true,
+        jokerCount: 1,
+        faceCardsTen: false,
+        boardOrientation: 'horizontal',
+        aiDifficulty: 'Medium',
+        aiSpeed: 'realistic',
+        aiNames: [...DEFAULT_AI_NAMES]
+      },
+      gotuConfig: {
+        numPlayers: 4,
+        gotuVariant: 'classic_gotu', // 'classic_gotu' | 'single_jack' | 'one_joker' | 'three_jokers'
+        sameColorPairs: false,
+        autoPair: false,
+        aiDifficulty: 'Medium',
+        aiSpeed: 'realistic',
+        aiNames: [...DEFAULT_AI_NAMES]
+      },
+
+      init() {
+        initFirebase();
+        audioEngine.updateButtons();
+        this.render();
+      },
+
+      toggleVolumePopover() {
+        const pop = document.getElementById('volume-popover');
+        if (pop) pop.classList.toggle('hidden');
+      },
+
+      getMyId() {
+        if (this.mode === 'online' && currentUser) return currentUser.uid;
+        return 'local-human';
+      },
+
+      setPlayerName(val) {
+        this.playerName = (val || '').trim().slice(0, 16) || 'Player';
+      },
+
+      toast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const colors = {
+          info: 'bg-emerald-900/95 border-yellow-400/60 text-yellow-100',
+          success: 'bg-emerald-800/95 border-emerald-400 text-white',
+          warn: 'bg-amber-900/95 border-amber-400 text-amber-50',
+          error: 'bg-rose-900/95 border-rose-400 text-rose-50'
+        };
+        const el = document.createElement('div');
+        el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl text-center ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3600);
+      },
+
+      openRulesModal() {
+        audioEngine.play('click');
+        const m = document.getElementById('rules-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      },
+
+      closeRulesModal() {
+        const m = document.getElementById('rules-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      },
+
+      showModal(title, body, buttons) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').textContent = body;
+        const actions = document.getElementById('modal-actions');
+        actions.innerHTML = '';
+        buttons.forEach((b) => {
+          const btn = document.createElement('button');
+          btn.className = b.className || 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-800 text-white';
+          btn.textContent = b.label;
+          btn.onclick = () => {
+            this.closeModal();
+            if (b.onClick) b.onClick();
+          };
+          actions.appendChild(btn);
+        });
+        const m = document.getElementById('custom-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      },
+
+      closeModal() {
+        const m = document.getElementById('custom-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      },
+
+      clearTimersAndSubs() {
+        fireworksEngine.stop();
+        if (this.aiTimer) {
+          clearTimeout(this.aiTimer);
+          this.aiTimer = null;
+        }
+        if (this.invalidShakeTimer) {
+          clearTimeout(this.invalidShakeTimer);
+          this.invalidShakeTimer = null;
+        }
+        this.aiThinkingPlayerId = null;
+        this.invalidShakeIds = [];
+        if (this.roomUnsub) {
+          this.roomUnsub();
+          this.roomUnsub = null;
+        }
+      },
+
+      goHome() {
+        this.clearTimersAndSubs();
+        this.view = 'home';
+        this.roomCode = null;
+        this.state = null;
+        this.selectedJokerId = null;
+        this.selectedGotuIds = [];
+        this.showScoreboardModal = false;
+        this.render();
+      },
+
+      confirmLeaveToHome() {
+        if (this.view === 'home') return;
+        audioEngine.play('click');
+        this.showModal(
+          'Return to Home?',
+          'Leave your current game or lobby and go back to the Card Games home screen?',
+          [
+            { label: 'Cancel', className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-white' },
+            { label: 'Go Home', className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white', onClick: () => this.goHome() }
+          ]
+        );
+      },
+
+      // =======================================================================
+      // NAVIGATION TO SETUP / ONLINE LOBBY
+      // =======================================================================
+      openOfflineSetup(gameType) {
+        audioEngine.play('click');
+        this.selectedGame = gameType;
+        this.mode = 'offline';
+        this.view = 'setup';
+        this.render();
+      },
+
+      async createOnlineRoom(gameType) {
+        audioEngine.play('click');
+        if (!firebaseReady || !fbDb || !currentUser) {
+          this.toast('Online multiplayer is connecting or unavailable in this preview.', 'error');
+          return;
+        }
+        this.selectedGame = gameType;
+        this.mode = 'online';
+        const code = generateRoomCode();
+        const hostPlayer = {
+          id: currentUser.uid,
+          name: this.playerName,
+          isAI: false,
+          wins: 0,
+          totalPoints: 0,
+          chorCount: 0
+        };
+        const settings = gameType === 'badam'
+          ? { ...this.badamConfig, aiNames: [...this.badamConfig.aiNames] }
+          : { ...this.gotuConfig, aiNames: [...this.gotuConfig.aiNames] };
+
+        const roomDoc = {
+          code,
+          gameType,
+          hostId: currentUser.uid,
+          status: 'lobby',
+          settings,
+          players: [hostPlayer],
+          round: null,
+          updatedAt: Date.now()
+        };
+        try {
+          const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', code);
+          await setDoc(ref, roomDoc);
+          this.subscribeToRoom(code);
+          this.toast(`Room ${code} created! Share the code with friends.`, 'success');
+        } catch (err) {
+          console.error(err);
+          this.toast('Failed to create online room.', 'error');
+        }
+      },
+
+      async joinOnlineRoom(codeInput) {
+        audioEngine.play('click');
+        if (!firebaseReady || !fbDb || !currentUser) {
+          this.toast('Online multiplayer is connecting or unavailable.', 'error');
+          return;
+        }
+        const code = (codeInput || '').trim().toUpperCase();
+        if (code.length !== 6) {
+          this.toast('Enter a valid 6-character room code.', 'warn');
+          return;
+        }
+        try {
+          const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', code);
+          const snap = await getDoc(ref);
+          if (!snap.exists()) {
+            this.toast(`Room ${code} not found.`, 'error');
+            return;
+          }
+          const data = snap.data();
+          const alreadyIn = data.players.some((p) => p.id === currentUser.uid);
+          if (!alreadyIn) {
+            if (data.status !== 'lobby') {
+              this.toast('This match has already started.', 'warn');
+              return;
+            }
+            const maxPlayers = data.gameType === 'badam' ? 7 : 6;
+            if (data.players.length >= maxPlayers) {
+              this.toast('This room is full.', 'warn');
+              return;
+            }
+            const updatedPlayers = [
+              ...data.players,
+              {
+                id: currentUser.uid,
+                name: this.playerName,
+                isAI: false,
+                wins: 0,
+                totalPoints: 0,
+                chorCount: 0
+              }
+            ];
+            await updateDoc(ref, { players: updatedPlayers, updatedAt: Date.now() });
+          }
+          this.mode = 'online';
+          this.selectedGame = data.gameType;
+          this.subscribeToRoom(code);
+          this.toast(`Joined room ${code}!`, 'success');
+        } catch (err) {
+          console.error(err);
+          this.toast('Could not join room.', 'error');
+        }
+      },
+
+      subscribeToRoom(code) {
+        this.clearTimersAndSubs();
+        this.roomCode = code;
+        const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', code);
+        this.roomUnsub = onSnapshot(
+          ref,
+          (snap) => {
+            if (!snap.exists()) {
+              this.toast('Room was closed.', 'warn');
+              this.goHome();
+              return;
+            }
+            const data = snap.data();
+            this.state = data;
+            this.selectedGame = data.gameType;
+            if (data.settings && data.settings.boardOrientation && this.view !== 'game') {
+              this.boardOrientation = data.settings.boardOrientation;
+            }
+            this.view = data.status === 'lobby' ? 'lobby' : 'game';
+            this.render();
+            this.scheduleAiIfNeeded();
+          },
+          (err) => {
+            console.error('Room listener error:', err);
+            this.toast('Connection error in multiplayer room.', 'error');
+          }
+        );
+      },
+
+      async pushState() {
+        if (this.mode === 'online' && this.roomCode && fbDb && currentUser) {
+          const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', this.roomCode);
+          try {
+            await setDoc(ref, { ...this.state, updatedAt: Date.now() });
+          } catch (err) {
+            console.error('Failed to sync state:', err);
+            this.toast('Failed to sync move online.', 'error');
+          }
+        } else {
+          this.render();
+          this.scheduleAiIfNeeded();
+        }
+      },
+
+      // =======================================================================
+      // START GAME (OFFLINE OR ONLINE)
+      // =======================================================================
+      startOfflineMatch() {
+        audioEngine.play('card');
+        const isBadam = this.selectedGame === 'badam';
+        const settings = isBadam
+          ? { ...this.badamConfig, aiNames: [...this.badamConfig.aiNames] }
+          : { ...this.gotuConfig, aiNames: [...this.gotuConfig.aiNames] };
+
+        if (isBadam) this.boardOrientation = settings.boardOrientation || 'horizontal';
+
+        const players = [
+          { id: 'local-human', name: this.playerName, isAI: false, wins: 0, totalPoints: 0, chorCount: 0 }
+        ];
+        for (let i = 1; i < settings.numPlayers; i++) {
+          const customName = (settings.aiNames[i - 1] || DEFAULT_AI_NAMES[(i - 1) % DEFAULT_AI_NAMES.length]).trim() || `AI ${i}`;
+          players.push({
+            id: `ai-${i}`,
+            name: customName,
+            isAI: true,
+            wins: 0,
+            totalPoints: 0,
+            chorCount: 0
+          });
+        }
+
+        const round = isBadam
+          ? createBadamSattiRound(players, settings, 0)
+          : createGotuChorRound(players, settings, 0);
+
+        this.state = {
+          gameType: this.selectedGame,
+          hostId: 'local-human',
+          status: 'playing',
+          settings,
+          players,
+          round
+        };
+        this.view = 'game';
+        this.selectedJokerId = null;
+        this.selectedGotuIds = [];
+        this.render();
+        this.scheduleAiIfNeeded();
+      },
+
+      async startOnlineMatch(fillWithAI = false) {
+        audioEngine.play('card');
+        if (!this.state || this.state.hostId !== this.getMyId()) return;
+        const isBadam = this.state.gameType === 'badam';
+        const minPlayers = isBadam ? 3 : 2;
+        const targetCount = Math.max(minPlayers, Number(this.state.settings.numPlayers || minPlayers));
+
+        let players = [...this.state.players];
+        if (fillWithAI) {
+          let aiIdx = 0;
+          const aiNames = this.state.settings.aiNames || DEFAULT_AI_NAMES;
+          while (players.length < targetCount) {
+            const name = (aiNames[aiIdx] || DEFAULT_AI_NAMES[aiIdx % DEFAULT_AI_NAMES.length]).trim() || `AI ${aiIdx + 1}`;
+            players.push({
+              id: `ai-${Date.now()}-${aiIdx}`,
+              name,
+              isAI: true,
+              wins: 0,
+              totalPoints: 0,
+              chorCount: 0
+            });
+            aiIdx++;
+          }
+        }
+        if (players.length < minPlayers) {
+          this.toast(`Need at least ${minPlayers} players (or use "Fill Empty Seats with AI").`, 'warn');
+          return;
+        }
+
+        this.state.players = players;
+        this.state.status = 'playing';
+        this.state.round = isBadam
+          ? createBadamSattiRound(players, this.state.settings, 0)
+          : createGotuChorRound(players, this.state.settings, 0);
+
+        await this.pushState();
+      },
+
+      async updateOnlineSetting(key, value) {
+        if (!this.state || this.state.hostId !== this.getMyId()) return;
+        this.state.settings[key] = value;
+        await this.pushState();
+      },
+
+      async updateOnlineAiName(idx, value) {
+        if (!this.state || this.state.hostId !== this.getMyId()) return;
+        if (!this.state.settings.aiNames) this.state.settings.aiNames = [...DEFAULT_AI_NAMES];
+        this.state.settings.aiNames[idx] = value;
+        await this.pushState();
+      },
+
+      toggleBoardOrientation() {
+        audioEngine.play('click');
+        this.boardOrientation = this.boardOrientation === 'horizontal' ? 'vertical' : 'horizontal';
+        this.render();
+      },
+
+      // =======================================================================
+      // BADAM SATTI ACTIONS
+      // =======================================================================
+      async submitWinCall(choice) {
+        audioEngine.play('click');
+        if (!this.state || this.state.gameType !== 'badam') return;
+        const round = this.state.round;
+        if (round.phase !== 'win_call') return;
+        const myId = this.getMyId();
+        round.winCalls[myId] = choice;
+
+        if (this.mode === 'offline' || this.state.hostId === myId) {
+          const diff = this.state.settings.aiDifficulty || 'Medium';
+          this.state.players.forEach((p) => {
+            if (p.isAI && round.winCalls[p.id] === null) {
+              round.winCalls[p.id] = evaluateAiWinCall(round.hands[p.id] || [], diff);
+            }
+          });
+        }
+
+        const allDecided = this.state.players.every((p) => round.winCalls[p.id] !== null);
+        if (allDecided) {
+          round.phase = 'playing';
+          const callers = this.state.players.filter((p) => round.winCalls[p.id]).map((p) => p.name);
+          round.lastAction = callers.length
+            ? `Win Call placed by: ${callers.join(', ')}. Round begins!`
+            : 'No Win Calls placed. Round begins!';
+        }
+        await this.pushState();
+      },
+
+      selectJokerCard(cardId) {
+        audioEngine.play('click');
+        if (this.selectedJokerId === cardId) {
+          this.selectedJokerId = null;
+        } else {
+          this.selectedJokerId = cardId;
+          this.toast('Tap any glowing gold slot on the board to place your Joker.', 'info');
+        }
+        this.render();
+      },
+
+      async playBadamNormalCard(cardId) {
+        if (!this.state || this.state.gameType !== 'badam') return;
+        const round = this.state.round;
+        if (round.phase !== 'playing') return;
+        const activePlayer = this.state.players[round.turnIndex];
+        if (activePlayer.id !== this.getMyId()) return;
+
+        const hand = round.hands[activePlayer.id];
+        const card = hand.find((c) => c.id === cardId);
+        if (!card) return;
+
+        if (card.type === 'joker') {
+          this.selectJokerCard(card.id);
+          return;
+        }
+        if (!isCardPlayableBadam(card, round.board, round.mustPlaySevenHearts)) return;
+
+        this.selectedJokerId = null;
+        this.executeBadamPlay(activePlayer, card, card.suit, card.rank);
+        await this.pushState();
+      },
+
+      async playBadamJokerOnSlot(suit, rank) {
+        if (!this.selectedJokerId || !this.state || this.state.gameType !== 'badam') return;
+        const round = this.state.round;
+        if (round.phase !== 'playing') return;
+        const activePlayer = this.state.players[round.turnIndex];
+        if (activePlayer.id !== this.getMyId()) return;
+
+        const hand = round.hands[activePlayer.id];
+        const joker = hand.find((c) => c.id === this.selectedJokerId);
+        if (!joker) return;
+
+        this.selectedJokerId = null;
+        this.executeBadamPlay(activePlayer, joker, suit, rank);
+        await this.pushState();
+      },
+
+      executeBadamPlay(player, card, targetSuit, targetRank) {
+        const round = this.state.round;
+        const hand = round.hands[player.id];
+        round.hands[player.id] = hand.filter((c) => c.id !== card.id);
+
+        const track = round.board[targetSuit];
+        if (track.low === null) {
+          track.low = 7;
+          track.high = 7;
+        } else {
+          if (targetRank < track.low) track.low = targetRank;
+          if (targetRank > track.high) track.high = targetRank;
+        }
+
+        const slotLabel = `${RANK_LABEL[targetRank]}${SUIT_SYMBOL[targetSuit]}`;
+        if (card.type === 'joker') {
+          audioEngine.play('joker');
+          track.slots[targetRank] = { type: 'joker', suit: targetSuit, rank: targetRank, byName: player.name };
+          let blockedOwnerName = null;
+          for (const p of this.state.players) {
+            const pHand = round.hands[p.id] || [];
+            const idx = pHand.findIndex((c) => c.type === 'normal' && c.suit === targetSuit && c.rank === targetRank);
+            if (idx !== -1) {
+              pHand.splice(idx, 1);
+              blockedOwnerName = p.name;
+              break;
+            }
+          }
+          if (blockedOwnerName) {
+            const msg = `🃏 Joker placed at ${slotLabel} by ${player.name} — ${blockedOwnerName}'s blocked ${slotLabel} was discarded!`;
+            round.lastAction = msg;
+            this.toast(msg, 'warn');
+          } else {
+            round.lastAction = `🃏 ${player.name} placed a Joker at ${slotLabel}.`;
+          }
+        } else {
+          audioEngine.play('card');
+          track.slots[targetRank] = { type: 'normal', suit: targetSuit, rank: targetRank, byName: player.name };
+          round.lastAction = `${player.name} played ${slotLabel}.`;
+        }
+
+        round.mustPlaySevenHearts = false;
+
+        const emptyPlayer = this.state.players.find((p) => (round.hands[p.id] || []).length === 0);
+        if (emptyPlayer) {
+          finishBadamRound(this.state, emptyPlayer.id);
+          audioEngine.play(emptyPlayer.id === this.getMyId() ? 'win' : 'lose');
+          fireworksEngine.start(round.phase === 'match_over');
+        } else {
+          round.turnIndex = (round.turnIndex + 1) % this.state.players.length;
+        }
+      },
+
+      async passBadamTurn() {
+        if (!this.state || this.state.gameType !== 'badam') return;
+        const round = this.state.round;
+        if (round.phase !== 'playing') return;
+        const activePlayer = this.state.players[round.turnIndex];
+        if (activePlayer.id !== this.getMyId()) return;
+
+        const hand = round.hands[activePlayer.id] || [];
+        const hasValid = hand.some((c) => isCardPlayableBadam(c, round.board, round.mustPlaySevenHearts));
+        if (hasValid) {
+          audioEngine.play('error');
+          this.toast('You have a playable card and cannot pass.', 'warn');
+          return;
+        }
+        audioEngine.play('pass');
+        const openSlots = getValidBoardSlots(round.board, round.mustPlaySevenHearts);
+        round.passLog = [...(round.passLog || []), { playerId: activePlayer.id, slots: openSlots }];
+        round.lastAction = `${activePlayer.name} passed.`;
+        round.turnIndex = (round.turnIndex + 1) % this.state.players.length;
+        await this.pushState();
+      },
+
+      async nextBadamRound() {
+        fireworksEngine.stop();
+        audioEngine.play('card');
+        if (!this.state || this.state.gameType !== 'badam') return;
+        if (this.mode === 'online' && this.state.hostId !== this.getMyId()) return;
+        const nextIdx = this.state.round.roundNumber;
+        this.state.round = createBadamSattiRound(this.state.players, this.state.settings, nextIdx);
+        this.selectedJokerId = null;
+        await this.pushState();
+      },
+
+      // =======================================================================
+      // GOTU CHOR / JOKER CHOR ACTIONS (STRICT INVALID-MATCH PREVENTION)
+      // =======================================================================
+      toggleGotuCardSelection(cardId) {
+        if (!this.state || this.state.gameType !== 'gotu') return;
+        const round = this.state.round;
+        const myId = this.getMyId();
+        const canSelect =
+          (round.phase === 'initial_clear' && !round.clearedInitial[myId]) ||
+          (round.phase === 'playing' && round.turnStage === 'match_after_pick' && this.state.players[round.turnIndex].id === myId);
+        if (!canSelect) return;
+
+        // Clear any lingering invalid shake state
+        if (this.invalidShakeTimer) {
+          clearTimeout(this.invalidShakeTimer);
+          this.invalidShakeTimer = null;
+          this.invalidShakeIds = [];
+        }
+
+        if (this.selectedGotuIds.includes(cardId)) {
+          audioEngine.play('click');
+          this.selectedGotuIds = this.selectedGotuIds.filter((id) => id !== cardId);
+          this.render();
+          return;
+        }
+
+        if (this.selectedGotuIds.length === 0) {
+          audioEngine.play('click');
+          this.selectedGotuIds = [cardId];
+          this.render();
+          return;
+        }
+
+        // Player tapped a 2nd card: strictly validate against the 1st selected card
+        const hand = round.hands[myId] || [];
+        const firstId = this.selectedGotuIds[0];
+        const cardA = hand.find((c) => c.id === firstId);
+        const cardB = hand.find((c) => c.id === cardId);
+
+        if (!isValidPair(cardA, cardB, this.state.settings.sameColorPairs)) {
+          audioEngine.play('error');
+          this.invalidShakeIds = [firstId, cardId];
+          this.selectedGotuIds = [];
+          this.toast(getInvalidPairReason(cardA, cardB, this.state.settings.sameColorPairs), 'error');
+          this.render();
+          this.invalidShakeTimer = setTimeout(() => {
+            this.invalidShakeIds = [];
+            this.invalidShakeTimer = null;
+            this.render();
+          }, 650);
+          return;
+        }
+
+        audioEngine.play('click');
+        this.selectedGotuIds = [firstId, cardId];
+        this.render();
+      },
+
+      async discardSelectedGotuPair() {
+        if (this.selectedGotuIds.length !== 2) return;
+        const round = this.state.round;
+        const myId = this.getMyId();
+        const hand = round.hands[myId] || [];
+        const c1 = hand.find((c) => c.id === this.selectedGotuIds[0]);
+        const c2 = hand.find((c) => c.id === this.selectedGotuIds[1]);
+
+        if (!isValidPair(c1, c2, this.state.settings.sameColorPairs)) {
+          audioEngine.play('error');
+          this.toast(getInvalidPairReason(c1, c2, this.state.settings.sameColorPairs), 'error');
+          this.selectedGotuIds = [];
+          this.render();
+          return;
+        }
+
+        audioEngine.play('pair');
+        round.hands[myId] = hand.filter((c) => c.id !== c1.id && c.id !== c2.id);
+        if (round.pickedCardId === c1.id || round.pickedCardId === c2.id) {
+          round.pickedCardId = null;
+        }
+        this.selectedGotuIds = [];
+        round.lastAction = `${this.playerName} discarded pair ${cardLabel(c1)} + ${cardLabel(c2)}!`;
+
+        if (round.hands[myId].length === 0 && !round.safeIds.includes(myId)) {
+          round.safeIds.push(myId);
+        }
+
+        // If in match_after_pick and hand is now empty, end turn automatically
+        if (round.phase === 'playing' && round.turnStage === 'match_after_pick' && round.hands[myId].length === 0) {
+          this.finishGotuTurnAfterMatch();
+        }
+        await this.pushState();
+      },
+
+      async autoClearMyInitialPairs() {
+        const round = this.state.round;
+        const myId = this.getMyId();
+        const res = discardPairsFromHand(round.hands[myId] || [], this.state.settings.sameColorPairs);
+        round.hands[myId] = shuffle(res.remaining);
+        this.selectedGotuIds = [];
+        if (res.discardedPairs.length > 0) {
+          audioEngine.play('pair');
+          this.toast(`Auto-cleared ${res.discardedPairs.length} remaining pair(s).`, 'success');
+        }
+        if (round.hands[myId].length === 0 && !round.safeIds.includes(myId)) {
+          round.safeIds.push(myId);
+        }
+        await this.pushState();
+      },
+
+      async doneInitialPairClearing() {
+        const round = this.state.round;
+        const myId = this.getMyId();
+        const hand = round.hands[myId] || [];
+        if (hasAnyPairInHand(hand, this.state.settings.sameColorPairs)) {
+          audioEngine.play('error');
+          this.toast('You still have matching pairs in your hand! Discard them or tap "Auto-Clear Remaining".', 'warn');
+          return;
+        }
+        audioEngine.play('click');
+        round.clearedInitial[myId] = true;
+        this.selectedGotuIds = [];
+        if (hand.length === 0 && !round.safeIds.includes(myId)) {
+          round.safeIds.push(myId);
+        }
+        const allDone = this.state.players.every((p) => round.clearedInitial[p.id]);
+        if (allDone) {
+          round.phase = 'playing';
+          round.turnStage = 'pick';
+          // Ensure turnIndex points to an active player
+          if ((round.hands[this.state.players[round.turnIndex].id] || []).length === 0) {
+            const next = getNextActivePlayerIndex(this.state.players, round.hands, round.turnIndex);
+            if (next !== -1) round.turnIndex = next;
+          }
+          round.lastAction = 'All players cleared initial pairs. Round begins!';
+        }
+        await this.pushState();
+      },
+
+      async shuffleMyGotuHand() {
+        if (!this.state || this.state.gameType !== 'gotu') return;
+        audioEngine.play('card');
+        const myId = this.getMyId();
+        if (!this.state.round.hands[myId]) return;
+        this.state.round.hands[myId] = shuffle(this.state.round.hands[myId]);
+        if (!this.state.round.shuffledFlags) this.state.round.shuffledFlags = {};
+        this.state.round.shuffledFlags[myId] = true;
+        this.toast('Your hand has been shuffled.', 'info');
+        await this.pushState();
+      },
+
+      async pickGotuCard(targetPlayerId, cardIndex) {
+        if (!this.state || this.state.gameType !== 'gotu') return;
+        const round = this.state.round;
+        if (round.phase !== 'playing' || round.turnStage !== 'pick') return;
+        const activePlayer = this.state.players[round.turnIndex];
+        if (activePlayer.id !== this.getMyId()) return;
+
+        const nextIdx = getNextActivePlayerIndex(this.state.players, round.hands, round.turnIndex);
+        if (nextIdx === -1 || this.state.players[nextIdx].id !== targetPlayerId) return;
+
+        const target = this.state.players[nextIdx];
+        const targetHand = round.hands[target.id];
+        if (!targetHand || cardIndex < 0 || cardIndex >= targetHand.length) return;
+
+        audioEngine.play('pick');
+        const [drawn] = targetHand.splice(cardIndex, 1);
+        const drawerHand = round.hands[activePlayer.id];
+
+        if (targetHand.length === 0 && !round.safeIds.includes(target.id)) {
+          round.safeIds.push(target.id);
+        }
+
+        // If Auto-Pair is enabled, auto-match immediately
+        if (this.state.settings.autoPair) {
+          const matchIdx = drawerHand.findIndex((c) => canPairGotu(c, drawn, this.state.settings.sameColorPairs));
+          if (matchIdx !== -1) {
+            const [matched] = drawerHand.splice(matchIdx, 1);
+            audioEngine.play('pair');
+            round.lastAction = `${activePlayer.name} picked ${cardLabel(drawn)} from ${target.name} and paired it with ${cardLabel(matched)}!`;
+          } else {
+            drawerHand.push(drawn);
+            round.lastAction = `${activePlayer.name} picked ${cardLabel(drawn)} from ${target.name}.`;
+          }
+          if (drawerHand.length === 0 && !round.safeIds.includes(activePlayer.id)) {
+            round.safeIds.push(activePlayer.id);
+          }
+          this.finishGotuTurnAfterMatch();
+        } else {
+          // Manual Pair Matching Mode: show exact picked card & add with NEW badge
+          drawerHand.push(drawn);
+          round.pickedCardId = drawn.id;
+          round.pickedCardLabel = cardLabel(drawn);
+          round.pickedFromName = target.name;
+          round.turnStage = 'match_after_pick';
+          this.selectedGotuIds = [];
+          round.lastAction = `${activePlayer.name} picked a card from ${target.name}. Inspecting hand for pairs...`;
+        }
+        await this.pushState();
+      },
+
+      async endMyGotuTurn() {
+        const round = this.state.round;
+        const myId = this.getMyId();
+        if (round.phase !== 'playing' || round.turnStage !== 'match_after_pick') return;
+        if (this.state.players[round.turnIndex].id !== myId) return;
+
+        audioEngine.play('click');
+        round.pickedCardId = null;
+        round.pickedCardLabel = null;
+        round.pickedFromName = null;
+        this.selectedGotuIds = [];
+        this.finishGotuTurnAfterMatch();
+        await this.pushState();
+      },
+
+      finishGotuTurnAfterMatch() {
+        const round = this.state.round;
+        round.turnStage = 'pick';
+        const activePlayers = this.state.players.filter((p) => (round.hands[p.id] || []).length > 0);
+        if (activePlayers.length <= 1) {
+          const loser = activePlayers[0] || this.state.players[round.turnIndex];
+          round.loserId = loser.id;
+          round.phase = 'round_over';
+          loser.chorCount = (loser.chorCount || 0) + 1;
+          const isJokerMode = this.state.settings.gotuVariant === 'one_joker' || this.state.settings.gotuVariant === 'three_jokers';
+          const title = isJokerMode ? 'Joker Chor' : 'Gotu Chor';
+          round.lastAction = `${loser.name} is left with the unpaired card — ${loser.name} is the ${title}!`;
+          audioEngine.play(loser.id === this.getMyId() ? 'lose' : 'win');
+          fireworksEngine.start(true);
+        } else {
+          const nextTurn = getNextActivePlayerIndex(this.state.players, round.hands, round.turnIndex);
+          round.turnIndex = nextTurn !== -1 ? nextTurn : 0;
+        }
+      },
+
+      async nextGotuRound() {
+        fireworksEngine.stop();
+        audioEngine.play('card');
+        if (!this.state || this.state.gameType !== 'gotu') return;
+        if (this.mode === 'online' && this.state.hostId !== this.getMyId()) return;
+        const nextIdx = this.state.round.roundNumber;
+        this.state.round = createGotuChorRound(this.state.players, this.state.settings, nextIdx);
+        this.selectedGotuIds = [];
+        await this.pushState();
+      },
+
+      // =======================================================================
+      // AI TURN SCHEDULER (REALISTIC THINKING TIME + 5 DIFFICULTY LEVELS)
+      // =======================================================================
+      getAiThinkingDelay() {
+        const speedKey = (this.state && this.state.settings && this.state.settings.aiSpeed) || 'realistic';
+        const cfg = AI_SPEEDS[speedKey] || AI_SPEEDS.realistic;
+        return Math.floor(cfg.min + Math.random() * (cfg.max - cfg.min));
+      },
+
+      scheduleAiIfNeeded() {
+        if (this.aiTimer) {
+          clearTimeout(this.aiTimer);
+          this.aiTimer = null;
+        }
+        this.aiThinkingPlayerId = null;
+
+        if (!this.state || this.view !== 'game') return;
+        if (this.mode === 'online' && this.state.hostId !== this.getMyId()) return;
+
+        const round = this.state.round;
+        if (!round || round.phase !== 'playing') return;
+
+        const activePlayer = this.state.players[round.turnIndex];
+        if (!activePlayer || !activePlayer.isAI) return;
+
+        this.aiThinkingPlayerId = activePlayer.id;
+        this.render(); // show "Thinking..." badge immediately
+
+        const delay = this.getAiThinkingDelay();
+        this.aiTimer = setTimeout(async () => {
+          this.aiThinkingPlayerId = null;
+          if (!this.state || this.state.round.phase !== 'playing') return;
+          if (this.state.gameType === 'badam') {
+            this.runAiBadamTurn(activePlayer);
+          } else {
+            this.runAiGotuTurn(activePlayer);
+          }
+          await this.pushState();
+        }, delay);
+      },
+
+      runAiBadamTurn(aiPlayer) {
+        const round = this.state.round;
+        const hand = round.hands[aiPlayer.id] || [];
+        const diff = this.state.settings.aiDifficulty || 'Medium';
+        const playableNormals = hand.filter((c) => c.type === 'normal' && isCardPlayableBadam(c, round.board, round.mustPlaySevenHearts));
+
+        if (playableNormals.length > 0) {
+          let chosen = playableNormals[0];
+
+          if (diff === 'Rookie') {
+            chosen = playableNormals[Math.floor(Math.random() * playableNormals.length)];
+          } else if (diff === 'Easy') {
+            // Prefer 7s and high-point cards
+            playableNormals.sort((a, b) => (b.rank === 7 ? 20 : b.rank) - (a.rank === 7 ? 20 : a.rank));
+            chosen = playableNormals[0];
+          } else {
+            // Medium, Difficult, Legendary scoring heuristic
+            const scored = playableNormals.map((card) => {
+              let score = 0;
+              const sameSuit = hand.filter((c) => c.type === 'normal' && c.suit === card.suit);
+              const myExtremes = sameSuit.filter((c) => (card.rank <= 7 ? c.rank < card.rank : c.rank > card.rank));
+              // Unlock own deeper cards (especially A/2/Q/K)
+              score += myExtremes.length * 4;
+              if (myExtremes.some((c) => c.rank === 1 || c.rank === 13)) score += 6;
+              // Shed high penalty points
+              score += cardPointsBadam(card, this.state.settings) * 0.4;
+
+              if (diff === 'Difficult' || diff === 'Legendary') {
+                // Blocking strategy: if we have NO deeper cards in this direction, hold it to block opponents!
+                if (myExtremes.length === 0 && card.rank !== 1 && card.rank !== 13) {
+                  score -= 7;
+                }
+                // Opening a 7 when we have few cards in that suit helps opponents
+                if (card.rank === 7 && sameSuit.length <= 2) {
+                  score -= 6;
+                }
+              }
+              if (diff === 'Legendary') {
+                // If opponents passed recently on this suit, avoid unblocking it unless we need to
+                const recentPasses = (round.passLog || []).slice(-6);
+                const oppPassed = recentPasses.filter((l) => l.playerId !== aiPlayer.id).length;
+                if (oppPassed > 0 && myExtremes.length === 0) score -= 5;
+              }
+              return { card, score };
+            });
+            scored.sort((a, b) => b.score - a.score);
+            chosen = scored[0].card;
+          }
+
+          this.executeBadamPlay(aiPlayer, chosen, chosen.suit, chosen.rank);
+          return;
+        }
+
+        const joker = hand.find((c) => c.type === 'joker');
+        const validSlots = getValidBoardSlots(round.board, round.mustPlaySevenHearts);
+        if (joker && validSlots.length > 0 && !round.mustPlaySevenHearts) {
+          let bestSlot = validSlots[0];
+          let bestScore = -999;
+          for (const slot of validSlots) {
+            let s = 0;
+            const unlocksOwn = hand.filter((c) =>
+              c.type === 'normal' && c.suit === slot.suit && (slot.rank <= 7 ? c.rank < slot.rank : c.rank > slot.rank)
+            );
+            s += unlocksOwn.length * 8;
+            if (unlocksOwn.some((c) => c.rank === 1 || c.rank === 13)) s += 10;
+            if (diff === 'Rookie') s = Math.random() * 10;
+            if (s > bestScore) {
+              bestScore = s;
+              bestSlot = slot;
+            }
+          }
+          this.executeBadamPlay(aiPlayer, joker, bestSlot.suit, bestSlot.rank);
+          return;
+        }
+
+        audioEngine.play('pass');
+        round.passLog = [...(round.passLog || []), { playerId: aiPlayer.id, slots: validSlots }];
+        round.lastAction = `${aiPlayer.name} passed.`;
+        round.turnIndex = (round.turnIndex + 1) % this.state.players.length;
+      },
+
+      runAiGotuTurn(aiPlayer) {
+        const round = this.state.round;
+        const diff = this.state.settings.aiDifficulty || 'Medium';
+        const nextIdx = getNextActivePlayerIndex(this.state.players, round.hands, round.turnIndex);
+        if (nextIdx === -1) return;
+        const target = this.state.players[nextIdx];
+        const targetHand = round.hands[target.id] || [];
+        if (targetHand.length === 0) return;
+
+        // AI draw slot selection based on difficulty
+        let pickIdx = Math.floor(Math.random() * targetHand.length);
+        if ((diff === 'Difficult' || diff === 'Legendary') && !(round.shuffledFlags && round.shuffledFlags[target.id])) {
+          // If target did NOT shuffle, avoid newly appended end slot or known Chor if Legendary
+          if (diff === 'Legendary' && targetHand.length > 1) {
+            const safeIndices = [];
+            targetHand.forEach((c, idx) => {
+              const isChorCard = c.type === 'joker' || (c.type === 'normal' && c.rank === 11);
+              if (!isChorCard) safeIndices.push(idx);
+            });
+            if (safeIndices.length > 0 && Math.random() < 0.7) {
+              pickIdx = safeIndices[Math.floor(Math.random() * safeIndices.length)];
+            }
+          } else if (targetHand.length > 2) {
+            pickIdx = Math.floor(Math.random() * (targetHand.length - 1));
+          }
+        }
+
+        audioEngine.play('pick');
+        const [drawn] = targetHand.splice(pickIdx, 1);
+        const drawerHand = round.hands[aiPlayer.id];
+        const matchIdx = drawerHand.findIndex((c) => canPairGotu(c, drawn, this.state.settings.sameColorPairs));
+
+        let actionMsg = '';
+        if (matchIdx !== -1) {
+          const [matched] = drawerHand.splice(matchIdx, 1);
+          audioEngine.play('pair');
+          actionMsg = `${aiPlayer.name} drew from ${target.name} and discarded pair ${cardLabel(drawn)} + ${cardLabel(matched)}!`;
+        } else {
+          drawerHand.push(drawn);
+          actionMsg = `${aiPlayer.name} drew a card from ${target.name}.`;
+        }
+
+        // AI shuffling behavior by difficulty
+        const shouldShuffle =
+          (diff === 'Easy' && Math.random() < 0.3) ||
+          (diff === 'Medium' && Math.random() < 0.65) ||
+          (diff === 'Difficult' || diff === 'Legendary');
+        if (shouldShuffle && drawerHand.length > 1) {
+          round.hands[aiPlayer.id] = shuffle(drawerHand);
+          if (!round.shuffledFlags) round.shuffledFlags = {};
+          round.shuffledFlags[aiPlayer.id] = true;
+        }
+
+        if (targetHand.length === 0 && !round.safeIds.includes(target.id)) {
+          round.safeIds.push(target.id);
+          actionMsg += ` ${target.name} is Safe!`;
+        }
+        if (round.hands[aiPlayer.id].length === 0 && !round.safeIds.includes(aiPlayer.id)) {
+          round.safeIds.push(aiPlayer.id);
+          actionMsg += ` ${aiPlayer.name} is Safe!`;
+        }
+
+        round.lastAction = actionMsg;
+        this.finishGotuTurnAfterMatch();
+      },
+
+      // =======================================================================
+      // RENDERING
+      // =======================================================================
+      render() {
+        const root = document.getElementById('app-root');
+        const btnHome = document.getElementById('btn-home');
+        if (btnHome) btnHome.classList.toggle('hidden', this.view === 'home');
+
+        if (this.view === 'home') {
+          root.innerHTML = this.renderHome();
+        } else if (this.view === 'setup') {
+          root.innerHTML = this.renderOfflineSetup();
+        } else if (this.view === 'lobby') {
+          root.innerHTML = this.renderOnlineLobby();
+        } else if (this.view === 'game') {
+          root.innerHTML = this.selectedGame === 'badam'
+            ? this.renderBadamGame()
+            : this.renderGotuGame();
+        }
+      },
+
+      renderHome() {
+        return `
+          <div class="max-w-5xl mx-auto w-full space-y-5 py-2">
+            <!-- Player Profile & Join Room Row -->
+            <div class="felt-panel rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-800 border border-yellow-400/50 flex items-center justify-center text-xl">👤</div>
+                <div class="flex-1">
+                  <label class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold block">Your Display Name</label>
+                  <input type="text" maxlength="16" value="${escapeHtml(this.playerName)}"
+                    onchange="app.setPlayerName(this.value)"
+                    class="mt-0.5 w-full bg-emerald-950/90 border border-emerald-600/70 rounded-xl px-3 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-yellow-400" />
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="join-code-input" type="text" maxlength="6" placeholder="6-CHAR ROOM CODE"
+                  class="uppercase tracking-widest font-mono font-bold text-center text-sm px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-600/70 text-yellow-200 flex-1 focus:outline-none focus:border-yellow-400" />
+                <button onclick="app.joinOnlineRoom(document.getElementById('join-code-input').value)"
+                  class="gold-btn px-4 py-2 rounded-xl text-sm whitespace-nowrap">
+                  Join Room
+                </button>
+              </div>
+            </div>
+
+            <!-- Two Game Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Badam Satti -->
+              <div class="felt-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-xl">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600/30 border border-rose-400/50 text-rose-200">3–7 Players</span>
+                    <span class="text-2xl font-black text-rose-400">7♥</span>
+                  </div>
+                  <h3 class="text-2xl font-extrabold text-yellow-300">Badam Satti</h3>
+                  <p class="text-sm text-emerald-100/85 leading-relaxed">
+                    Build all 4 suits outward from 7. Features Horizontal &amp; Vertical board layouts, automatic Satti removal, "I Will Win" Call, 1–3 Jokers Override (आडवून धरलाय), and 5 AI difficulty levels.
+                  </p>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                  <button onclick="app.openOfflineSetup('badam')" class="gold-btn py-2.5 px-3 rounded-xl text-sm">
+                    Offline vs AI
+                  </button>
+                  <button onclick="app.createOnlineRoom('badam')" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white transition">
+                    Create Online Room
+                  </button>
+                </div>
+              </div>
+
+              <!-- Gotu Chor -->
+              <div class="felt-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-xl">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600/30 border border-purple-400/50 text-purple-200">2–6 Players</span>
+                    <span class="text-2xl font-black text-yellow-300">J♠ / 🃏</span>
+                  </div>
+                  <h3 class="text-2xl font-extrabold text-yellow-300">Gotu Chor &amp; Joker Chor</h3>
+                  <p class="text-sm text-emerald-100/85 leading-relaxed">
+                    4 variants including Classic Gotu, Single Jack, 1-Joker, and 3-Jokers Chor! See the exact card you pick, manually match &amp; discard pairs, shuffle your hand, and outsmart 5 AI levels.
+                  </p>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                  <button onclick="app.openOfflineSetup('gotu')" class="gold-btn py-2.5 px-3 rounded-xl text-sm">
+                    Offline vs AI
+                  </button>
+                  <button onclick="app.createOnlineRoom('gotu')" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white transition">
+                    Create Online Room
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      renderOfflineSetup() {
+        const isBadam = this.selectedGame === 'badam';
+        return `
+          <div class="max-w-2xl mx-auto w-full felt-panel rounded-2xl p-5 sm:p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-yellow-500/20 pb-3">
+              <div>
+                <h2 class="text-xl font-extrabold text-yellow-300">${isBadam ? 'Badam Satti' : 'Gotu Chor'} — Offline Setup</h2>
+                <p class="text-xs text-emerald-200/80">Customize variants, AI difficulty, thinking speed, and AI names.</p>
+              </div>
+              <button onclick="app.goHome()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100">Back</button>
+            </div>
+
+            ${isBadam ? this.renderBadamSettingsForm(this.badamConfig, false) : this.renderGotuSettingsForm(this.gotuConfig, false)}
+
+            <div class="pt-2 flex justify-end">
+              <button onclick="app.startOfflineMatch()" class="gold-btn w-full sm:w-auto px-8 py-3 rounded-xl text-base">
+                Start Match
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      renderA
