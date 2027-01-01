@@ -439,7 +439,7 @@
         displayName: 'Your Display Name',
         roomCodePlaceholder: '6-CHAR ROOM CODE',
         joinRoom: 'Join Room',
-        any3Players: 'Any 3+ Players',
+        any3Players: '3–55 Players',
         players2to6: '2–6 Players',
         badamTitle: 'Badam Satti',
         gotuTitle: 'Gotu Chor & Joker Chor',
@@ -455,7 +455,7 @@
         aiDifficulty: 'AI Difficulty',
         aiThinkingSpeed: 'AI Thinking Speed',
         customizeAiNames: 'Customize AI Opponent Names',
-        playersAny: 'Players (Any 3+, default 4)',
+        playersAny: 'Players (3–{max}, default 4)',
         roundsUnlimited: 'Rounds (Unlimited, default 7)',
         boardLayout: 'Board Layout',
         horizontalRows: 'Horizontal Rows',
@@ -516,8 +516,13 @@
         cancelJoker: 'Cancel Joker',
         passTurn: 'Pass Turn',
         matchComplete: '🏆 Match Complete — {name} Wins!',
-        roundComplete: 'Round {num} Complete',
+        roundComplete: 'Round {num} Complete — {name} Wins!',
+        finalRoundBadge: 'Final Round Complete',
+        revealMatchWinner: 'View Overall Match Winner 🏆',
+        viewLastRound: 'View Last Round',
+        overallStandingsTitle: 'Final Match Standings (All {total} Rounds)',
         matchTieInfo: 'Most Rounds Won ({wins}), tie-breaker Least Total Points ({pts}).',
+        tooManyPlayers: 'Too many players for this deck (max {max} players).',
         colPlayer: 'Player',
         colCardsLeft: 'Cards Left',
         colRoundPts: 'Round Pts',
@@ -605,7 +610,7 @@
         displayName: 'तुमचे नाव',
         roomCodePlaceholder: '६-अक्षरी रूम कोड',
         joinRoom: 'रूममध्ये सामील व्हा',
-        any3Players: 'कोणतेही ३+ खेळाडू',
+        any3Players: '३–५५ खेळाडू',
         players2to6: '२–६ खेळाडू',
         badamTitle: 'बदाम सत्ती',
         gotuTitle: 'गोटू चोर आणि जोकर चोर',
@@ -621,7 +626,7 @@
         aiDifficulty: 'AI काठिण्य',
         aiThinkingSpeed: 'AI विचार करण्याची गती',
         customizeAiNames: 'AI खेळाडूंची नावे बदला',
-        playersAny: 'खेळाडू (कोणतेही ३+, मूळ ४)',
+        playersAny: 'खेळाडू (३–{max}, मूळ ४)',
         roundsUnlimited: 'फेऱ्या (अमर्यादित, मूळ ७)',
         boardLayout: 'बोर्ड रचना',
         horizontalRows: 'आडव्या रांगा',
@@ -682,8 +687,13 @@
         cancelJoker: 'जोकर रद्द करा',
         passTurn: 'पाळी सोडा (Pass)',
         matchComplete: '🏆 सामना समाप्त — {name} विजयी!',
-        roundComplete: 'फेरी {num} पूर्ण झाली',
+        roundComplete: 'फेरी {num} पूर्ण — {name} विजयी!',
+        finalRoundBadge: 'अंतिम फेरी पूर्ण',
+        revealMatchWinner: 'सामन्याचा अंतिम विजेता पहा 🏆',
+        viewLastRound: 'शेवटची फेरी पहा',
+        overallStandingsTitle: 'अंतिम गुणतालिका (सर्व {total} फेऱ्या)',
         matchTieInfo: 'सर्वाधिक जिंकलेल्या फेऱ्या ({wins}), टाय-ब्रेकर सर्वात कमी एकूण गुण ({pts}).',
+        tooManyPlayers: 'या पत्त्यांसाठी खूप खेळाडू आहेत (कमाल {max} खेळाडू).',
         colPlayer: 'खेळाडू',
         colCardsLeft: 'उरलेले पत्ते',
         colRoundPts: 'फेरीचे गुण',
@@ -763,9 +773,9 @@
       if (lang === 'mr') {
         return `
           <section>
-            <h3 class="text-base font-bold text-yellow-300 mb-1.5">१. बदाम सत्ती (कोणतेही ३+ खेळाडू)</h3>
+            <h3 class="text-base font-bold text-yellow-300 mb-1.5">१. बदाम सत्ती (३ ते ५५ खेळाडू)</h3>
             <ul class="list-disc pl-5 space-y-1">
-              <li><strong>सम कार्ड वाटप (आपोआप ठेवलेले पत्ते):</strong> ३ किंवा त्यापेक्षा जास्त कितीही खेळाडू (मूळ ४) खेळू शकतात आणि प्रत्येक खेळाडूला नेहमी तंतोतंत समान संख्येने पत्ते मिळतात. उरलेले पत्ते (<code>एकूण पत्ते % खेळाडू</code>) बोर्डवर या प्राधान्यक्रमाने उघडे ठेवले जातात: आधी <strong>७</strong> (बदाम, इस्पिक, चौकट, किलवर), नंतर <strong>६</strong> (H, S, D, C), नंतर <strong>८</strong> (H, S, D, C), नंतर <strong>५</strong>, <strong>९</strong> आणि गरजेनुसार बाहेरच्या दिशेने.</li>
+              <li><strong>सम कार्ड वाटप (आपोआप ठेवलेले पत्ते):</strong> ३ ते पत्त्यांच्या एकूण संख्येइतके खेळाडू (५२–५५, मूळ ४) खेळू शकतात आणि प्रत्येक खेळाडूला नेहमी तंतोतंत समान संख्येने पत्ते मिळतात. उरलेले पत्ते (<code>एकूण पत्ते % खेळाडू</code>) बोर्डवर या प्राधान्यक्रमाने उघडे ठेवले जातात: आधी <strong>७</strong> (बदाम, इस्पिक, चौकट, किलवर), नंतर <strong>६</strong> (H, S, D, C), नंतर <strong>८</strong> (H, S, D, C), नंतर <strong>५</strong>, <strong>९</strong> आणि गरजेनुसार बाहेरच्या दिशेने.</li>
               <li><strong>आडवा किंवा उभा बोर्ड:</strong> खेळादरम्यान कधीही ४ आडव्या रांगा (A ← 7 → K) किंवा ४ उभ्या स्तंभांमध्ये बदला.</li>
               <li><strong>प्रकार अ — "मी जिंकेन" कॉल:</strong> पत्ते पाहिल्यानंतर कॉल केल्यास पहिल्या क्रमांकावर वजा बोनस गुण (मूळ -50), किंवा हरल्यास अधिक दंड गुण (मूळ +50) मिळतात.</li>
               <li><strong>प्रकार ब — नशिबावर आधारित जोकर ओव्हरराइड (आडवून धरलेले कार्ड बाद):</strong> १, २ किंवा ३ जोकर मिसळले जातात. जोकरवर टॅप करून कोणत्याही वैध रिकाम्या जागेवर ठेवल्यास, ज्याच्याकडे ते अडवलेले कार्ड असेल ते तात्काळ उघड होऊन बाद होते.</li>
@@ -787,9 +797,9 @@
       }
       return `
         <section>
-          <h3 class="text-base font-bold text-yellow-300 mb-1.5">1. Badam Satti (Any 3+ Players)</h3>
+          <h3 class="text-base font-bold text-yellow-300 mb-1.5">1. Badam Satti (3–55 Players)</h3>
           <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Equal Card Distribution (Automatic Pre-Placed Cards):</strong> Any number of players (3 or more, default 4) can play, and every player always receives the exact same number of cards. The remainder (<code>totalCards % numPlayers</code>) is pre-placed open on the board in priority order: <strong>7s</strong> (Hearts, Spades, Diamonds, Clubs), then <strong>6s</strong> (H, S, D, C), then <strong>8s</strong> (H, S, D, C), then <strong>5s</strong> (H, S, D, C), then <strong>9s</strong> (H, S, D, C), and outward as needed.</li>
+            <li><strong>Equal Card Distribution (Automatic Pre-Placed Cards):</strong> 3 up to the total number of cards in the deck (52–55, default 4) can play, and every player always receives the exact same number of cards. The remainder (<code>totalCards % numPlayers</code>) is pre-placed open on the board in priority order: <strong>7s</strong> (Hearts, Spades, Diamonds, Clubs), then <strong>6s</strong> (H, S, D, C), then <strong>8s</strong> (H, S, D, C), then <strong>5s</strong> (H, S, D, C), then <strong>9s</strong> (H, S, D, C), and outward as needed.</li>
             <li><strong>Horizontal or Vertical Board:</strong> Switch live anytime between 4 horizontal suit rows (A ← 7 → K) or 4 vertical suit columns side-by-side.</li>
             <li><strong>Variant A — "I Will Win" Call:</strong> After seeing your cards, call "I Will Win!" for negative bonus points (default -50) if you finish 1st, or positive penalty points (default +50) if you lose.</li>
             <li><strong>Variant B — Luck-Based Joker Override (Blocked Card Discard):</strong> 1, 2, or 3 Jokers are shuffled in. Tap a Joker to highlight valid empty slots; placing it on a slot where another player is holding back/blocking that card immediately reveals and discards that blocked card from whoever holds it.</li>
@@ -1384,6 +1394,11 @@
     // =========================================================================
     // BADAM SATTI ENGINE (EVEN DISTRIBUTION FOR ANY 3+ PLAYERS, UNLIMITED ROUNDS)
     // =========================================================================
+    function getMaxBadamPlayers(settings) {
+      const numJokers = settings && settings.jokerVariant ? Number(settings.jokerCount || 1) : 0;
+      return 52 + numJokers;
+    }
+
     function createBadamSattiRound(players, settings, roundIndex) {
       const numPlayers = Math.max(1, players.length);
       const deck = [];
@@ -1745,6 +1760,7 @@
       badamModalTimer: null,
       badamModalPendingKey: null,
       badamModalReadyKey: null,
+      badamChampionRevealedKey: null,
       showScoreboardModal: false,
       boardOrientation: 'horizontal',
 
@@ -2053,6 +2069,7 @@
         }
         this.badamModalPendingKey = null;
         this.badamModalReadyKey = null;
+        this.badamChampionRevealedKey = null;
         this.aiThinkingPlayerId = null;
         this.invalidShakeIds = [];
         if (this.roomUnsub) {
@@ -2173,7 +2190,8 @@
               this.toast(t('matchStarted'), 'warn');
               return;
             }
-            if (data.gameType !== 'badam' && data.players.length >= 6) {
+            const maxPlayers = data.gameType === 'badam' ? getMaxBadamPlayers(data.settings) : 6;
+            if (data.players.length >= maxPlayers) {
               this.toast(t('roomFull'), 'warn');
               return;
             }
@@ -2257,7 +2275,9 @@
         const players = [
           { id: 'local-human', name: this.playerName, isAI: false, wins: 0, totalPoints: 0, chorCount: 0 }
         ];
-        const totalPlayers = Math.max(isBadam ? 3 : 2, Number(settings.numPlayers || 4));
+        const maxPlayers = isBadam ? getMaxBadamPlayers(settings) : 6;
+        const totalPlayers = Math.max(isBadam ? 3 : 2, Math.min(maxPlayers, Number(settings.numPlayers || 4)));
+        settings.numPlayers = totalPlayers;
         for (let i = 1; i < totalPlayers; i++) {
           const fallbackName = i <= DEFAULT_AI_NAMES.length ? DEFAULT_AI_NAMES[i - 1] : `AI ${i}`;
           const customName = (settings.aiNames[i - 1] || fallbackName).trim() || `AI ${i}`;
@@ -2289,6 +2309,7 @@
         }
         this.badamModalPendingKey = null;
         this.badamModalReadyKey = null;
+        this.badamChampionRevealedKey = null;
         this.view = 'game';
         this.selectedJokerId = null;
         this.selectedGotuIds = [];
@@ -2301,9 +2322,15 @@
         if (!this.state || this.state.hostId !== this.getMyId()) return;
         const isBadam = this.state.gameType === 'badam';
         const minPlayers = isBadam ? 3 : 2;
-        const targetCount = Math.max(minPlayers, Number(this.state.settings.numPlayers || minPlayers));
+        const maxPlayers = isBadam ? getMaxBadamPlayers(this.state.settings) : 6;
+        const targetCount = Math.max(minPlayers, Math.min(maxPlayers, Number(this.state.settings.numPlayers || minPlayers)));
+        this.state.settings.numPlayers = targetCount;
 
         let players = [...this.state.players];
+        if (players.length > maxPlayers) {
+          this.toast(t('tooManyPlayers', { max: maxPlayers }), 'warn');
+          return;
+        }
         if (fillWithAI) {
           let aiIdx = 0;
           const aiNames = this.state.settings.aiNames || DEFAULT_AI_NAMES;
@@ -2335,9 +2362,20 @@
         await this.pushState();
       },
 
+      updateOfflineBadamSetting(key, value) {
+        this.badamConfig[key] = value;
+        const maxPlayers = getMaxBadamPlayers(this.badamConfig);
+        this.badamConfig.numPlayers = Math.max(3, Math.min(maxPlayers, Number(this.badamConfig.numPlayers) || 4));
+        this.render();
+      },
+
       async updateOnlineSetting(key, value) {
         if (!this.state || this.state.hostId !== this.getMyId()) return;
         this.state.settings[key] = value;
+        if (this.state.gameType === 'badam') {
+          const maxPlayers = getMaxBadamPlayers(this.state.settings);
+          this.state.settings.numPlayers = Math.max(3, Math.min(maxPlayers, Number(this.state.settings.numPlayers) || 4));
+        }
         await this.pushState();
       },
 
@@ -2513,6 +2551,7 @@
         }
         this.badamModalPendingKey = null;
         this.badamModalReadyKey = null;
+        this.badamChampionRevealedKey = null;
         audioEngine.play('card');
         if (!this.state || this.state.gameType !== 'badam') return;
         if (this.mode === 'online' && this.state.hostId !== this.getMyId()) return;
@@ -2534,6 +2573,7 @@
         this.badamModalPendingKey = finishKey;
         const winnerId = round.roundWinnerId;
         const isMatchOver = round.phase === 'match_over';
+        const isMultiRound = Number(this.state.settings.totalRounds) > 1;
 
         this.badamModalTimer = setTimeout(() => {
           this.badamModalTimer = null;
@@ -2545,10 +2585,31 @@
           if (curKey !== finishKey) return;
 
           this.badamModalReadyKey = finishKey;
+          // In a multi-round final round, show round winner celebration first; grand celebration plays when Match Winner is revealed
+          const grandNow = isMatchOver && !isMultiRound;
           audioEngine.play(winnerId === this.getMyId() ? 'win' : 'lose');
-          fireworksEngine.start(isMatchOver);
+          fireworksEngine.start(grandNow);
           this.render();
         }, 1800);
+      },
+
+      revealBadamMatchChampion() {
+        if (!this.state || this.state.gameType !== 'badam') return;
+        const round = this.state.round;
+        if (!round || round.phase !== 'match_over') return;
+        const finishKey = `${this.roomCode || 'offline'}-r${round.roundNumber}-${round.roundWinnerId || 'done'}`;
+        this.badamChampionRevealedKey = finishKey;
+        const standings = getMatchStandings(this.state.players);
+        const champion = standings[0];
+        audioEngine.play(champion && champion.id === this.getMyId() ? 'win' : 'lose');
+        fireworksEngine.start(true);
+        this.render();
+      },
+
+      backToFinalRoundSummary() {
+        audioEngine.play('click');
+        this.badamChampionRevealedKey = null;
+        this.render();
       },
 
       toggleGotuCardSelection(cardId) {
@@ -3127,18 +3188,20 @@
       },
 
       renderBadamSettingsForm(cfg, isOnline) {
+        const maxPlayers = getMaxBadamPlayers(cfg);
+        const clampedPlayers = Math.max(3, Math.min(maxPlayers, Number(cfg.numPlayers) || 4));
         const handler = (key, valExpr) =>
           isOnline
             ? `app.updateOnlineSetting('${key}', ${valExpr})`
-            : `app.badamConfig.${key} = ${valExpr}; app.render();`;
+            : `app.updateOfflineBadamSetting('${key}', ${valExpr})`;
 
         return `
           <div class="space-y-4 text-sm">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label class="block space-y-1">
-                <span class="text-xs font-semibold text-emerald-200">${escapeHtml(t('playersAny'))}</span>
-                <input type="number" min="3" value="${cfg.numPlayers}"
-                  onchange="${handler('numPlayers', 'Math.max(3, Number(this.value) || 4)')}"
+                <span class="text-xs font-semibold text-emerald-200">${escapeHtml(t('playersAny', { max: maxPlayers }))}</span>
+                <input type="number" min="3" max="${maxPlayers}" value="${clampedPlayers}"
+                  onchange="${handler('numPlayers', `Math.max(3, Math.min(${maxPlayers}, Number(this.value) || 4))`)}"
                   class="w-full bg-emerald-950 border border-emerald-700 rounded-xl px-3 py-2 text-white" />
               </label>
 
@@ -3220,7 +3283,7 @@
                 class="w-5 h-5 accent-yellow-400" />
             </label>
 
-            ${this.renderAiControlsSection(cfg, isOnline, cfg.numPlayers - 1)}
+            ${this.renderAiControlsSection(cfg, isOnline, clampedPlayers - 1)}
           </div>
         `;
       },
@@ -3607,22 +3670,86 @@
         const s = this.state;
         const round = s.round;
         const isMatchOver = round.phase === 'match_over';
+        const isMultiRound = Number(s.settings.totalRounds) > 1;
+        const finishKey = `${this.roomCode || 'offline'}-r${round.roundNumber}-${round.roundWinnerId || 'done'}`;
+        const showMatchChampionScreen = isMatchOver && (!isMultiRound || this.badamChampionRevealedKey === finishKey);
+
         const standings = getMatchStandings(s.players);
         const champion = standings[0];
+        const roundWinner = s.players.find((p) => p.id === round.roundWinnerId) || champion;
         const canAdvance = this.mode === 'offline' || s.hostId === this.getMyId();
+
+        if (showMatchChampionScreen) {
+          const rankMedals = ['🥇', '🥈', '🥉'];
+          return `
+            <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div class="felt-panel rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto pop-in border-2 border-yellow-400/70">
+                <div class="text-center space-y-1.5">
+                  <div class="text-4xl sm:text-5xl">🏆</div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-yellow-300">
+                    ${escapeHtml(t('matchComplete', { name: champion.name }))}
+                  </h2>
+                  <p class="text-xs sm:text-sm text-emerald-200">
+                    ${escapeHtml(t('matchTieInfo', { wins: champion.wins || 0, pts: champion.totalPoints || 0 }))}
+                  </p>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wider text-yellow-200/90 text-center">
+                    ${escapeHtml(t('overallStandingsTitle', { total: s.settings.totalRounds }))}
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                      <thead>
+                        <tr class="border-b border-yellow-500/30 text-yellow-200">
+                          <th class="py-2 pr-2">#</th>
+                          <th class="py-2 px-2">${escapeHtml(t('colPlayer'))}</th>
+                          <th class="py-2 px-2 text-center">${escapeHtml(t('colWins'))}</th>
+                          <th class="py-2 pl-2 text-right">${escapeHtml(t('colTotalPts'))}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${standings.map((p, idx) => `
+                          <tr class="border-b border-emerald-800/60 ${idx === 0 ? 'bg-yellow-400/20 font-extrabold text-yellow-100' : ''}">
+                            <td class="py-2 pr-2 font-mono">${rankMedals[idx] || `#${idx + 1}`}</td>
+                            <td class="py-2 px-2">
+                              ${escapeHtml(p.name)}
+                              ${idx === 0 ? '<span class="ml-1 text-yellow-300">👑</span>' : ''}
+                            </td>
+                            <td class="py-2 px-2 text-center font-bold text-yellow-200">${p.wins || 0}</td>
+                            <td class="py-2 pl-2 text-right font-mono">${p.totalPoints || 0}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2.5 pt-2">
+                  ${isMultiRound ? `
+                    <button onclick="app.backToFinalRoundSummary()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/40 text-emerald-100">
+                      ${escapeHtml(t('viewLastRound'))}
+                    </button>
+                  ` : ''}
+                  <button onclick="app.goHome()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">${escapeHtml(t('backToHome'))}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
 
         return `
           <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div class="felt-panel rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto pop-in">
               <div class="text-center space-y-1">
-                <h2 class="text-xl sm:text-2xl font-extrabold text-yellow-300">
-                  ${isMatchOver ? escapeHtml(t('matchComplete', { name: champion.name })) : escapeHtml(t('roundComplete', { num: round.roundNumber }))}
-                </h2>
                 ${isMatchOver ? `
-                  <p class="text-xs sm:text-sm text-emerald-200">
-                    ${escapeHtml(t('matchTieInfo', { wins: champion.wins, pts: champion.totalPoints }))}
-                  </p>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-yellow-400/20 border border-yellow-400/50 text-yellow-200 text-[11px] font-bold uppercase tracking-wider">
+                    ${escapeHtml(t('finalRoundBadge'))}
+                  </span>
                 ` : ''}
+                <h2 class="text-xl sm:text-2xl font-extrabold text-yellow-300">
+                  ${escapeHtml(t('roundComplete', { num: round.roundNumber, name: roundWinner ? roundWinner.name : '' }))}
+                </h2>
               </div>
 
               <div class="overflow-x-auto">
@@ -3659,7 +3786,9 @@
 
               <div class="flex justify-end gap-3 pt-2">
                 ${isMatchOver ? `
-                  <button onclick="app.goHome()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">${escapeHtml(t('backToHome'))}</button>
+                  <button onclick="app.revealBadamMatchChampion()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">
+                    ${escapeHtml(t('revealMatchWinner'))}
+                  </button>
                 ` : (canAdvance ? `
                   <button onclick="app.nextBadamRound()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">
                     ${escapeHtml(t('startRound', { num: round.roundNumber + 1 }))}
