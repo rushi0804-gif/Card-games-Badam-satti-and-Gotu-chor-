@@ -466,6 +466,9 @@
         lossPenaltyPos: 'Loss Penalty (positive)',
         variantBTitle: 'Variant B: Luck-Based Joker Override (Blocked Card Discard)',
         variantBDesc: 'Place a Joker on a blocked slot to discard that card from whoever holds it.',
+        jokerPassRuleLabel: 'Allow Pass when holding only Joker(s)',
+        jokerPassYes: 'Yes — Can Pass (Joker optional)',
+        jokerPassNo: 'No — Must Play Joker if slot open',
         jokersInDeck: 'Jokers in Deck:',
         jokerWord: 'Joker',
         jokersWord: 'Jokers',
@@ -1516,6 +1519,23 @@
       return card.rank === track.low - 1 || card.rank === track.high + 1;
     }
 
+    function canPlayerPassBadam(hand, board, mustPlaySevenHearts, settings) {
+      const normalsPlayable = hand.some((c) =>
+        c.type === 'normal' && isCardPlayableBadam(c, board, mustPlaySevenHearts)
+      );
+      if (normalsPlayable) return false;
+
+      const hasJoker = hand.some((c) => c.type === 'joker');
+      const hasOpenSlot = !mustPlaySevenHearts && getValidBoardSlots(board, false).length > 0;
+      if (!hasJoker || !hasOpenSlot) return true;
+
+      const hasOtherNormal = hand.some((c) => c.type === 'normal');
+      const allowPassOnJokerOnly = settings && settings.jokerVariant && settings.jokerAllowPass !== false;
+      if (!hasOtherNormal && allowPassOnJokerOnly) return true;
+
+      return false;
+    }
+
     function cardPointsBadam(card, settings) {
       if (card.type === 'joker') return 20;
       if (card.rank === 1) return 1;
@@ -1772,6 +1792,7 @@
         winCallPenalty: 50,
         jokerVariant: true,
         jokerCount: 1,
+        jokerAllowPass: true,
         faceCardsTen: false,
         boardOrientation: 'horizontal',
         aiDifficulty: 'Medium',
@@ -2529,8 +2550,7 @@
         if (activePlayer.id !== this.getMyId()) return;
 
         const hand = round.hands[activePlayer.id] || [];
-        const hasValid = hand.some((c) => isCardPlayableBadam(c, round.board, round.mustPlaySevenHearts));
-        if (hasValid) {
+        if (!canPlayerPassBadam(hand, round.board, round.mustPlaySevenHearts, this.state.settings)) {
           audioEngine.play('error');
           this.toast(t('cannotPass'), 'warn');
           return;
@@ -2935,7 +2955,13 @@
 
         const joker = hand.find((c) => c.type === 'joker');
         const validSlots = getValidBoardSlots(round.board, round.mustPlaySevenHearts);
-        if (joker && validSlots.length > 0 && !round.mustPlaySevenHearts) {
+        const onlyJokersLeft = hand.length > 0 && hand.every((c) => c.type === 'joker');
+        const aiChoosesPassOnJokerOnly =
+          onlyJokersLeft &&
+          this.state.settings.jokerVariant &&
+          this.state.settings.jokerAllowPass !== false &&
+          Math.random() < 0.5;
+        if (joker && validSlots.length > 0 && !round.mustPlaySevenHearts && !aiChoosesPassOnJokerOnly) {
           let bestSlot = validSlots[0];
           let bestScore = -999;
           for (const slot of validSlots) {
@@ -3270,6 +3296,19 @@
                     </label>
                   `).join('')}
                 </div>
+                <div class="pt-1 space-y-1">
+                  <span class="text-xs text-emerald-200 block">${escapeHtml(t('jokerPassRuleLabel'))}</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button" onclick="${handler('jokerAllowPass', 'true')}"
+                      class="px-3 py-2 rounded-xl border text-xs font-bold text-left transition ${cfg.jokerAllowPass !== false ? 'bg-yellow-400/20 border-yellow-400 text-yellow-100' : 'bg-emerald-900/70 border-emerald-700 text-emerald-200'}">
+                      ${escapeHtml(t('jokerPassYes'))}
+                    </button>
+                    <button type="button" onclick="${handler('jokerAllowPass', 'false')}"
+                      class="px-3 py-2 rounded-xl border text-xs font-bold text-left transition ${cfg.jokerAllowPass === false ? 'bg-yellow-400/20 border-yellow-400 text-yellow-100' : 'bg-emerald-900/70 border-emerald-700 text-emerald-200'}">
+                      ${escapeHtml(t('jokerPassNo'))}
+                    </button>
+                  </div>
+                </div>
               ` : ''}
             </div>
 
@@ -3433,7 +3472,7 @@
         const isMyTurn = round.phase === 'playing' && activePlayer && activePlayer.id === myId;
         const validSlots = this.selectedJokerId ? getValidBoardSlots(round.board, round.mustPlaySevenHearts) : [];
         const validSlotKeys = new Set(validSlots.map((sl) => `${sl.suit}-${sl.rank}`));
-        const hasAnyPlayable = myHand.some((c) => isCardPlayableBadam(c, round.board, round.mustPlaySevenHearts));
+        const canPassTurn = canPlayerPassBadam(myHand, round.board, round.mustPlaySevenHearts, s.settings);
         const diffLabels = t('diffLabels');
         const isBadamFinished = round.phase === 'round_over' || round.phase === 'match_over';
         const finishKey = isBadamFinished ? `${this.roomCode || 'offline'}-r${round.roundNumber}-${round.roundWinnerId || 'done'}` : null;
@@ -3538,7 +3577,7 @@
                       ${escapeHtml(t('cancelJoker'))}
                     </button>
                   ` : ''}
-                  ${isMyTurn && !hasAnyPlayable ? `
+                  ${isMyTurn && canPassTurn ? `
                     <button onclick="app.passBadamTurn()" class="gold-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm">
                       ${escapeHtml(t('passTurn'))}
                     </button>
