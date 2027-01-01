@@ -225,6 +225,12 @@
       border: 2px solid #f5c542;
       color: #fde047 !important;
     }
+    .board-slot.last-played-slot {
+      border: 2px solid #f5c542 !important;
+      box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.75), 0 0 16px rgba(245, 197, 66, 0.9);
+      transform: scale(1.07);
+      z-index: 5;
+    }
     .board-slot.joker-target {
       border: 2px solid #f5c542;
       background: rgba(245, 197, 66, 0.25);
@@ -1463,6 +1469,7 @@
         prePlacedCards,
         winCalls,
         passLog: [],
+        lastPlayedSlot: null,
         lastAction: prePlacedText,
         roundWinnerId: null,
         roundSummary: null
@@ -1735,6 +1742,9 @@
       invalidShakeTimer: null,
       aiTimer: null,
       aiThinkingPlayerId: null,
+      badamModalTimer: null,
+      badamModalPendingKey: null,
+      badamModalReadyKey: null,
       showScoreboardModal: false,
       boardOrientation: 'horizontal',
 
@@ -2037,6 +2047,12 @@
           clearTimeout(this.invalidShakeTimer);
           this.invalidShakeTimer = null;
         }
+        if (this.badamModalTimer) {
+          clearTimeout(this.badamModalTimer);
+          this.badamModalTimer = null;
+        }
+        this.badamModalPendingKey = null;
+        this.badamModalReadyKey = null;
         this.aiThinkingPlayerId = null;
         this.invalidShakeIds = [];
         if (this.roomUnsub) {
@@ -2267,6 +2283,12 @@
           players,
           round
         };
+        if (this.badamModalTimer) {
+          clearTimeout(this.badamModalTimer);
+          this.badamModalTimer = null;
+        }
+        this.badamModalPendingKey = null;
+        this.badamModalReadyKey = null;
         this.view = 'game';
         this.selectedJokerId = null;
         this.selectedGotuIds = [];
@@ -2450,13 +2472,12 @@
           round.lastAction = `${player.name} played ${slotLabel}.`;
         }
 
+        round.lastPlayedSlot = { suit: targetSuit, rank: targetRank };
         round.mustPlaySevenHearts = false;
 
         const emptyPlayer = this.state.players.find((p) => (round.hands[p.id] || []).length === 0);
         if (emptyPlayer) {
           finishBadamRound(this.state, emptyPlayer.id);
-          audioEngine.play(emptyPlayer.id === this.getMyId() ? 'win' : 'lose');
-          fireworksEngine.start(round.phase === 'match_over');
         } else {
           round.turnIndex = (round.turnIndex + 1) % this.state.players.length;
         }
@@ -2486,6 +2507,12 @@
 
       async nextBadamRound() {
         fireworksEngine.stop();
+        if (this.badamModalTimer) {
+          clearTimeout(this.badamModalTimer);
+          this.badamModalTimer = null;
+        }
+        this.badamModalPendingKey = null;
+        this.badamModalReadyKey = null;
         audioEngine.play('card');
         if (!this.state || this.state.gameType !== 'badam') return;
         if (this.mode === 'online' && this.state.hostId !== this.getMyId()) return;
@@ -2493,6 +2520,35 @@
         this.state.round = createBadamSattiRound(this.state.players, this.state.settings, nextIdx);
         this.selectedJokerId = null;
         await this.pushState();
+      },
+
+      scheduleBadamResultModal(round) {
+        if (!round || (round.phase !== 'round_over' && round.phase !== 'match_over')) return;
+        const finishKey = `${this.roomCode || 'offline'}-r${round.roundNumber}-${round.roundWinnerId || 'done'}`;
+        if (this.badamModalReadyKey === finishKey || this.badamModalPendingKey === finishKey) return;
+
+        if (this.badamModalTimer) {
+          clearTimeout(this.badamModalTimer);
+          this.badamModalTimer = null;
+        }
+        this.badamModalPendingKey = finishKey;
+        const winnerId = round.roundWinnerId;
+        const isMatchOver = round.phase === 'match_over';
+
+        this.badamModalTimer = setTimeout(() => {
+          this.badamModalTimer = null;
+          this.badamModalPendingKey = null;
+          if (!this.state || this.state.gameType !== 'badam' || this.view !== 'game') return;
+          const curRound = this.state.round;
+          if (!curRound || (curRound.phase !== 'round_over' && curRound.phase !== 'match_over')) return;
+          const curKey = `${this.roomCode || 'offline'}-r${curRound.roundNumber}-${curRound.roundWinnerId || 'done'}`;
+          if (curKey !== finishKey) return;
+
+          this.badamModalReadyKey = finishKey;
+          audioEngine.play(winnerId === this.getMyId() ? 'win' : 'lose');
+          fireworksEngine.start(isMatchOver);
+          this.render();
+        }, 1800);
       },
 
       toggleGotuCardSelection(cardId) {
@@ -3316,6 +3372,12 @@
         const validSlotKeys = new Set(validSlots.map((sl) => `${sl.suit}-${sl.rank}`));
         const hasAnyPlayable = myHand.some((c) => isCardPlayableBadam(c, round.board, round.mustPlaySevenHearts));
         const diffLabels = t('diffLabels');
+        const isBadamFinished = round.phase === 'round_over' || round.phase === 'match_over';
+        const finishKey = isBadamFinished ? `${this.roomCode || 'offline'}-r${round.roundNumber}-${round.roundWinnerId || 'done'}` : null;
+        const showBadamSummaryModal = isBadamFinished && this.badamModalReadyKey === finishKey;
+        if (isBadamFinished && !showBadamSummaryModal) {
+          this.scheduleBadamResultModal(round);
+        }
 
         return `
           <div class="flex flex-col gap-3 flex-1">
@@ -3446,7 +3508,7 @@
             </div>
           </div>
 
-          ${(round.phase === 'round_over' || round.phase === 'match_over') ? this.renderBadamRoundSummaryModal() : ''}
+          ${showBadamSummaryModal ? this.renderBadamRoundSummaryModal() : ''}
           ${this.showScoreboardModal ? this.renderBadamScoreboardModal() : ''}
         `;
       },
@@ -3469,8 +3531,9 @@
                         const isJokerTarget = this.selectedJokerId && validSlotKeys.has(`${suit}-${rank}`);
                         if (slot) {
                           const isJ = slot.type === 'joker';
+                          const isLast = round.lastPlayedSlot && round.lastPlayedSlot.suit === suit && round.lastPlayedSlot.rank === rank;
                           return `
-                            <div class="board-slot filled ${isJ ? 'joker-slot' : colorClass}">
+                            <div class="board-slot filled ${isJ ? 'joker-slot' : colorClass} ${isLast ? 'last-played-slot' : ''}">
                               <span>${RANK_LABEL[rank]}</span>
                               <span class="text-[10px] leading-none">${isJ ? '🃏' : SUIT_SYMBOL[suit]}</span>
                             </div>
@@ -3513,8 +3576,9 @@
                       const isJokerTarget = this.selectedJokerId && validSlotKeys.has(`${suit}-${rank}`);
                       if (slot) {
                         const isJ = slot.type === 'joker';
+                        const isLast = round.lastPlayedSlot && round.lastPlayedSlot.suit === suit && round.lastPlayedSlot.rank === rank;
                         return `
-                          <div class="board-slot vertical-slot filled ${isJ ? 'joker-slot' : colorClass}">
+                          <div class="board-slot vertical-slot filled ${isJ ? 'joker-slot' : colorClass} ${isLast ? 'last-played-slot' : ''}">
                             <span>${RANK_LABEL[rank]}</span>
                             <span>${isJ ? '🃏' : SUIT_SYMBOL[suit]}</span>
                           </div>
