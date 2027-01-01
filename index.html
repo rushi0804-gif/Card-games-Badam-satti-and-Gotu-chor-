@@ -14,7 +14,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --felt-dark: #062116;
@@ -28,7 +28,7 @@
       -webkit-tap-highlight-color: transparent;
     }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
       background: radial-gradient(circle at 50% 20%, var(--felt-light) 0%, var(--felt-mid) 50%, var(--felt-dark) 100%);
       color: #f8fafc;
       min-height: 100vh;
@@ -283,7 +283,7 @@
           ♠♥
         </div>
         <div class="leading-tight">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-yellow-300">Card Games</h1>
+          <h1 id="hdr-title" class="text-sm sm:text-base font-extrabold tracking-tight text-yellow-300">Card Games</h1>
           <div class="flex items-center gap-1.5">
             <span id="conn-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
             <span id="conn-text" class="text-[10px] text-emerald-200/80">Connecting...</span>
@@ -291,8 +291,16 @@
         </div>
       </div>
 
-      <!-- Persistent Audio & App Controls -->
+      <!-- Persistent Audio, Language, Chat & App Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Friends-Only Room Chat Button (visible only in online rooms) -->
+        <button id="btn-chat" onclick="app.toggleChatDrawer()" title="Room Chat"
+          class="hidden relative px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-800/90 hover:bg-emerald-700 border border-yellow-400/50 text-yellow-200 flex items-center gap-1 transition">
+          <span>💬</span>
+          <span class="hidden sm:inline" id="chat-btn-label">Chat</span>
+          <span id="chat-unread-badge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black leading-tight">0</span>
+        </button>
+
         <!-- Music Toggle + Volume -->
         <div class="relative flex items-center">
           <button id="btn-music" onclick="audioEngine.toggleMusic()" title="Toggle Background Music"
@@ -306,7 +314,7 @@
           </button>
           <div id="volume-popover" class="hidden absolute right-0 top-11 felt-panel rounded-xl p-3 w-44 shadow-2xl z-50 border border-yellow-400/40">
             <div class="text-[11px] font-bold text-yellow-300 mb-1.5 flex justify-between">
-              <span>Music Volume</span>
+              <span id="vol-label">Music Volume</span>
               <span id="vol-pct">35%</span>
             </div>
             <input type="range" min="0" max="100" value="35" oninput="audioEngine.setMusicVolume(this.value)"
@@ -321,8 +329,14 @@
           <span class="hidden sm:inline" id="sfx-label">SFX: On</span>
         </button>
 
+        <!-- Language Toggle (EN / मराठी) -->
+        <button id="btn-lang" onclick="app.toggleLanguage()" title="Switch Language (English / मराठी)"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 border border-yellow-400/60 text-yellow-200 transition">
+          <span id="lang-label">मराठी</span>
+        </button>
+
         <!-- Rules Button -->
-        <button onclick="app.openRulesModal()"
+        <button id="btn-rules" onclick="app.openRulesModal()"
           class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-emerald-50 transition">
           Rules
         </button>
@@ -341,43 +355,39 @@
   <!-- Full-Screen High-DPI Crackers / Fireworks Celebration Canvas -->
   <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-[60] hidden"></canvas>
 
+  <!-- Friends-Only Room Chat Drawer (English & Marathi + Quick Chat) -->
+  <div id="chat-drawer" class="fixed bottom-3 right-3 z-50 w-[92vw] max-w-sm felt-panel rounded-2xl border border-yellow-400/50 shadow-2xl hidden flex-col overflow-hidden" style="max-height: 68vh;">
+    <div class="px-3.5 py-2.5 border-b border-yellow-500/25 flex items-center justify-between bg-emerald-950/85">
+      <div class="flex items-center gap-2">
+        <span id="chat-drawer-title" class="text-sm font-extrabold text-yellow-300">💬 Room Chat</span>
+        <span id="chat-room-label" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-yellow-400/20 text-yellow-200"></span>
+      </div>
+      <button onclick="app.toggleChatDrawer(false)" class="text-emerald-200 hover:text-white text-lg font-bold leading-none px-1">&times;</button>
+    </div>
+    <div id="chat-messages-list" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-2 text-xs min-h-[160px] max-h-[300px]">
+      <div class="text-center text-emerald-200/60 py-6">No messages yet. Say hello to your friends!</div>
+    </div>
+    <div id="chat-quick-bar" class="px-2.5 py-1.5 border-t border-yellow-500/15 bg-emerald-950/50 flex gap-1.5 overflow-x-auto thin-scroll"></div>
+    <form onsubmit="event.preventDefault(); app.handleChatSubmit();" class="p-2.5 border-t border-yellow-500/20 flex items-center gap-2 bg-emerald-950/75">
+      <input id="chat-input" type="text" maxlength="160" placeholder="Type a message (max 160 chars)..."
+        class="flex-1 bg-emerald-900/80 border border-emerald-600/60 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-yellow-400" />
+      <button id="chat-send-btn" type="submit" class="gold-btn px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap">Send</button>
+    </form>
+  </div>
+
   <!-- Main Content Container -->
-  <main id="app-root" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col">
-    <!-- Dynamic views render here -->
-  </main>
+  <main id="app-root" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col"></main>
 
   <!-- Rules Modal -->
   <div id="rules-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="felt-panel rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-yellow-500/25 flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-yellow-300">Game Rules &amp; Variants</h2>
+        <h2 id="rules-modal-title" class="text-lg font-extrabold text-yellow-300">Game Rules &amp; Variants</h2>
         <button onclick="app.closeRulesModal()" class="text-emerald-200 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-5 text-sm text-emerald-50/90 leading-relaxed">
-        <section>
-          <h3 class="text-base font-bold text-yellow-300 mb-1.5">1. Badam Satti (3–7 Players)</h3>
-          <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Equal Card Distribution (Satti Removal):</strong> Standard 52-card deck: 3 players removes 7♥ (17 each); 4 players deals all 52 (13 each); 5 players removes 7♥ &amp; 7♠ (10 each); 6 players removes all four 7s (8 each); 7 players removes 7♥, 7♠, 7♦ (7 each). Removed 7s are pre-placed open on the board. With Jokers enabled, sevens are removed automatically by <code>totalCards % numPlayers</code>.</li>
-            <li><strong>Horizontal or Vertical Board:</strong> Switch live anytime between 4 horizontal suit rows (A ← 7 → K) or 4 vertical suit columns side-by-side.</li>
-            <li><strong>Variant A — "I Will Win" Call:</strong> After seeing your cards, call "I Will Win!" for negative bonus points (default -50) if you finish 1st, or positive penalty points (default +50) if you lose.</li>
-            <li><strong>Variant B — Luck-Based Joker Override (आडवून धरलाय):</strong> 1, 2, or 3 Jokers are shuffled in. Tap a Joker to highlight valid empty slots; placing it on a blocked slot immediately reveals and discards that blocked card from whoever holds it.</li>
-            <li><strong>Match Winner:</strong> Played over 1–15 rounds (default 7). Most rounds won wins; tie-breaker is lowest total points.</li>
-          </ul>
-        </section>
-        <section>
-          <h3 class="text-base font-bold text-yellow-300 mb-1.5">2. Gotu Chor &amp; Joker Chor (2–6 Players)</h3>
-          <ul class="list-disc pl-5 space-y-1">
-            <li><strong>4 Deck Variants:</strong> Classic Gotu Chor (51 cards, 1 Jack removed), Single Jack Chor (49 cards, only J♥), 1-Joker Chor (53 cards, all 4 Jacks + 1 Joker), and <strong>3-Jokers Chor</strong> (55 cards, all 4 Jacks + 3 Jokers where any 2 Jokers pair up, leaving 1 unpaired Joker as Chor).</li>
-            <li><strong>Manual Pair Clearing &amp; Visible Pick:</strong> At round start, tap matching cards in your hand to discard pairs. On your turn, pick a hidden card from the next player—see the exact card you picked with a glowing <strong>NEW</strong> badge, manually discard any resulting pair, then tap <strong>End Turn</strong>. (Optional Auto-Pair toggle available in Setup).</li>
-          </ul>
-        </section>
-        <section>
-          <h3 class="text-base font-bold text-yellow-300 mb-1.5">3. AI Difficulty &amp; Thinking Time</h3>
-          <p>Choose from 5 AI difficulties (<strong>Rookie, Easy, Medium, Difficult, Legendary</strong>), customize every AI player's name, and pick AI thinking speed (Fast ~1.5s, Normal ~3s, or Realistic ~5s).</p>
-        </section>
-      </div>
+      <div id="rules-modal-body" class="p-5 overflow-y-auto space-y-5 text-sm text-emerald-50/90 leading-relaxed"></div>
       <div class="px-5 py-3 border-t border-yellow-500/20 flex justify-end">
-        <button onclick="app.closeRulesModal()" class="gold-btn px-5 py-2 rounded-xl text-sm">Close</button>
+        <button id="rules-close-btn" onclick="app.closeRulesModal()" class="gold-btn px-5 py-2 rounded-xl text-sm">Close</button>
       </div>
     </div>
   </div>
@@ -395,7 +405,404 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, addDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const I18N = {
+      en: {
+        appTitle: 'Card Games',
+        connecting: 'Connecting...',
+        onlineReady: 'Online Ready',
+        offlineMode: 'Offline Mode',
+        chat: 'Chat',
+        roomChat: 'Room Chat',
+        noMessages: 'No messages yet. Say hello to your friends!',
+        chatPlaceholder: 'Type a message (max 160 chars)...',
+        send: 'Send',
+        you: 'You',
+        quickChats: ['Hello! 👋', 'Good move! 👏', 'Your turn!', 'Nice Joker! 🃏', 'GG! 🎉'],
+        musicOn: 'Music: On',
+        musicOff: 'Music: Off',
+        sfxOn: 'SFX: On',
+        sfxOff: 'SFX: Off',
+        musicVolume: 'Music Volume',
+        rules: 'Rules',
+        rulesTitle: 'Game Rules & Variants',
+        close: 'Close',
+        home: 'Home',
+        back: 'Back',
+        displayName: 'Your Display Name',
+        roomCodePlaceholder: '6-CHAR ROOM CODE',
+        joinRoom: 'Join Room',
+        any3Players: 'Any 3+ Players',
+        players2to6: '2–6 Players',
+        badamTitle: 'Badam Satti',
+        gotuTitle: 'Gotu Chor & Joker Chor',
+        gotuShort: 'Gotu Chor',
+        badamDesc: 'Build all 4 suits outward from 7. Features Horizontal & Vertical board layouts, even card distribution for any number of players, "I Will Win" Call, 1–3 Jokers Override (blocked card discard), unlimited rounds, friends-only room chat, and 5 AI difficulty levels.',
+        chorDesc: '4 variants including Classic Gotu, Single Jack, 1-Joker, and 3-Jokers Chor! See the exact card you pick, manually match & discard pairs, shuffle your hand, chat with friends online, and outsmart 5 AI levels.',
+        offlineAi: 'Offline vs AI',
+        createRoom: 'Create Online Room',
+        offlineSetup: 'Offline Setup',
+        setupSubtitle: 'Customize variants, AI difficulty, thinking speed, and AI names.',
+        startMatch: 'Start Match',
+        aiSectionTitle: 'AI Difficulty, Speed & Custom Names',
+        aiDifficulty: 'AI Difficulty',
+        aiThinkingSpeed: 'AI Thinking Speed',
+        customizeAiNames: 'Customize AI Opponent Names',
+        playersAny: 'Players (Any 3+, default 4)',
+        roundsUnlimited: 'Rounds (Unlimited, default 7)',
+        boardLayout: 'Board Layout',
+        horizontalRows: 'Horizontal Rows',
+        verticalColumns: 'Vertical Columns',
+        variantATitle: 'Variant A: "I Will Win" Call',
+        variantADesc: 'Predict your win at round start for minus bonus or positive penalty points.',
+        winBonusNeg: 'Win Bonus (negative)',
+        lossPenaltyPos: 'Loss Penalty (positive)',
+        variantBTitle: 'Variant B: Luck-Based Joker Override (Blocked Card Discard)',
+        variantBDesc: 'Place a Joker on a blocked slot to discard that card from whoever holds it.',
+        jokersInDeck: 'Jokers in Deck:',
+        jokerWord: 'Joker',
+        jokersWord: 'Jokers',
+        faceCardsTenTitle: 'Count J / Q / K as 10 Points',
+        faceCardsTenDesc: 'Off = J(11), Q(12), K(13). On = J/Q/K all 10 points.',
+        numPlayers2to6: 'Number of Players (2–6)',
+        playersWord: 'Players',
+        deckVariant: 'Deck Variant',
+        classicGotu: 'Classic Gotu Chor',
+        classicGotuDesc: '1 Jack removed (51 cards). Unpaired Jack loses.',
+        singleJack: 'Single Jack Chor',
+        singleJackDesc: '3 Jacks removed (49 cards). Only J♥ remains.',
+        oneJoker: '1-Joker Chor',
+        oneJokerDesc: 'All 4 Jacks + 1 Joker (53 cards). Lone Joker loses.',
+        threeJokers: '3-Jokers Chor',
+        threeJokersDesc: 'All 4 Jacks + 3 Jokers (55 cards). 2 Jokers pair; 1 loses.',
+        sameColorPairs: 'Same-Color Pairs Only',
+        sameColorPairsDesc: 'Red with red, black with black.',
+        autoPairCards: 'Auto-Pair Cards',
+        autoPairDesc: 'Off = Manual pair matching (recommended).',
+        onlineLobby: 'Online Multiplayer Lobby',
+        yourId: 'Your ID:',
+        roomCode: 'Room Code',
+        copy: 'Copy',
+        joinedPlayers: 'Joined Players',
+        host: 'Host',
+        player: 'Player',
+        startJoined: 'Start with Joined Players',
+        fillAiStart: 'Fill Empty Seats with AI & Start',
+        waitingHostStart: 'Waiting for the host to start the match...',
+        matchSettings: 'Match Settings',
+        hostControlled: '(Host Controlled)',
+        round: 'Round',
+        room: 'Room:',
+        verticalView: '⇅ Vertical View',
+        horizontalView: '⇄ Horizontal View',
+        scoreboard: 'Scoreboard',
+        thinking: 'Thinking',
+        callBadge: 'CALL',
+        winCallPhase: 'Win Call Phase — Inspect Your Hand Below',
+        winCallInfo: 'Calling "I Will Win!" gives {bonus} pts if you finish 1st, or +{penalty} pts penalty if you lose.',
+        iWillWin: 'I Will Win!',
+        noCall: 'No Call',
+        youChoseWait: 'You chose: {choice}. Waiting for other players...',
+        yourTurnPlay: 'Your Turn — Tap a highlighted card to play',
+        waitingFor: 'Waiting for {name}...',
+        yourHand: 'Your Hand',
+        cancelJoker: 'Cancel Joker',
+        passTurn: 'Pass Turn',
+        matchComplete: '🏆 Match Complete — {name} Wins!',
+        roundComplete: 'Round {num} Complete',
+        matchTieInfo: 'Most Rounds Won ({wins}), tie-breaker Least Total Points ({pts}).',
+        colPlayer: 'Player',
+        colCardsLeft: 'Cards Left',
+        colRoundPts: 'Round Pts',
+        colWins: 'Wins',
+        colTotalPts: 'Total Pts',
+        backToHome: 'Back to Home',
+        startRound: 'Start Round {num}',
+        waitingHostNext: 'Waiting for host to start next round...',
+        liveStandings: 'Live Standings',
+        standingsNote: 'Ranked by Most Rounds Won, then Least Total Points.',
+        sameColorRank: 'Same Color + Rank',
+        anySameRank: 'Any Same Rank',
+        safeBadge: 'SAFE!',
+        chorLabel: 'Chor:',
+        initialPairTitle: 'Initial Pair Clearing',
+        initialPairDesc: 'Tap any 2 matching cards in your hand below, then tap Discard Pair. When all pairs are cleared, tap Done Clearing Pairs.',
+        autoClearRemaining: 'Auto-Clear Remaining',
+        doneClearingPairs: 'Done Clearing Pairs',
+        waitingInitialClear: 'Waiting for other players to finish clearing pairs...',
+        isTheChor: '{name} is the {title}!',
+        playNextRound: 'Play Next Round',
+        youPickedFrom: 'You picked {card} from {name}!',
+        afterPickDesc: 'Check your hand below (marked with NEW). If it pairs with a card, select both and tap Discard Pair, then tap End Turn.',
+        endTurn: 'End Turn',
+        yourTurnPick: 'Your Turn! Pick 1 hidden card from {name}',
+        playersTurn: "{name}'s Turn",
+        roundInProgress: 'Round in progress',
+        drawingHidden: 'Drawing a hidden card from the next active player...',
+        cardWord: 'card',
+        cardsWord: 'cards',
+        discardPair: 'Discard Pair',
+        shuffleHand: 'Shuffle My Hand',
+        youAreSafe: 'You are Safe! Watching the remaining players finish the round.',
+        newBadge: 'NEW',
+        slowDown: 'Slow down a bit before sending another message.',
+        chatFail: 'Could not send message. Check Firestore Rules.',
+        leaveTitle: 'Return to Home?',
+        leaveBody: 'Leave your current game or lobby and go back to the Card Games home screen?',
+        cancel: 'Cancel',
+        goHome: 'Go Home',
+        connectingFirebase: 'Still connecting to Firebase. Please wait a moment and try again.',
+        roomCreated: 'Room {code} created! Share the code with friends.',
+        createRoomFail: 'Failed to create online room. Check Firestore Rules.',
+        invalidCode: 'Enter a valid 6-character room code.',
+        roomNotFound: 'Room {code} not found.',
+        matchStarted: 'This match has already started.',
+        roomFull: 'This room is full.',
+        joinedRoom: 'Joined room {code}!',
+        joinRoomFail: 'Could not join room.',
+        roomClosed: 'Room was closed.',
+        connErrorRoom: 'Connection error in multiplayer room.',
+        syncFail: 'Failed to sync move online.',
+        needMinPlayers: 'Need at least {min} players (or use "Fill Empty Seats with AI").',
+        tapGoldSlot: 'Tap any glowing gold slot on the board to place your Joker.',
+        cannotPass: 'You have a playable card and cannot pass.',
+        autoClearedToast: 'Auto-cleared {n} remaining pair(s).',
+        stillHavePairs: 'You still have matching pairs in your hand! Discard them or tap "Auto-Clear Remaining".',
+        handShuffled: 'Your hand has been shuffled.',
+        codeCopied: 'Room code {code} copied!',
+        diffLabels: { Rookie: 'Rookie', Easy: 'Easy', Medium: 'Medium', Difficult: 'Difficult', Legendary: 'Legendary' },
+        speedLabels: { fast: 'Fast (~1.5s)', normal: 'Normal (~3s)', realistic: 'Realistic (~5s)' }
+      },
+      mr: {
+        appTitle: 'कार्ड गेम्स',
+        connecting: 'जोडत आहे...',
+        onlineReady: 'ऑनलाइन तयार',
+        offlineMode: 'ऑफलाइन मोड',
+        chat: 'गप्पा',
+        roomChat: 'रूम चॅट',
+        noMessages: 'अजून कोणतेही मेसेज नाहीत. मित्रांशी गप्पा सुरू करा!',
+        chatPlaceholder: 'मेसेज लिहा (कमाल १६० अक्षरे)...',
+        send: 'पाठवा',
+        you: 'तुम्ही',
+        quickChats: ['नमस्कार! 👋', 'छान खेळी! 👏', 'तुमची पाळी आहे!', 'भारी जोकर! 🃏', 'मस्त खेळलात! 🎉'],
+        musicOn: 'संगीत: चालू',
+        musicOff: 'संगीत: बंद',
+        sfxOn: 'ध्वनी: चालू',
+        sfxOff: 'ध्वनी: बंद',
+        musicVolume: 'संगीताचा आवाज',
+        rules: 'नियम',
+        rulesTitle: 'खेळाचे नियम आणि प्रकार',
+        close: 'बंद करा',
+        home: 'मुख्यपृष्ठ',
+        back: 'मागे',
+        displayName: 'तुमचे नाव',
+        roomCodePlaceholder: '६-अक्षरी रूम कोड',
+        joinRoom: 'रूममध्ये सामील व्हा',
+        any3Players: 'कोणतेही ३+ खेळाडू',
+        players2to6: '२–६ खेळाडू',
+        badamTitle: 'बदाम सत्ती',
+        gotuTitle: 'गोटू चोर आणि जोकर चोर',
+        gotuShort: 'गोटू चोर',
+        badamDesc: '७ पासून सर्व ४ रंग बाहेरच्या दिशेने रचा. आडवा आणि उभा बोर्ड, कोणत्याही संख्येसाठी सम कार्ड वाटप, "मी जिंकेन" कॉल, १–३ जोकर ओव्हरराइड (आडवून धरलेले कार्ड बाद), अमर्यादित फेऱ्या, मित्रांसाठी रूम चॅट आणि ५ AI स्तर.',
+        chorDesc: '४ प्रकार: क्लासिक गोटू चोर, सिंगल जॅक, १-जोकर आणि ३-जोकर चोर! उचललेले कार्ड पहा, जोड्या जुळवून बाद करा, हात शफल करा, ऑनलाइन चॅट करा आणि ५ AI स्तरांवर मात करा.',
+        offlineAi: 'ऑफलाइन विरुद्ध AI',
+        createRoom: 'ऑनलाइन रूम तयार करा',
+        offlineSetup: 'ऑफलाइन सेटअप',
+        setupSubtitle: 'खेळाचे प्रकार, AI काठिण्य, विचार करण्याची गती आणि AI नावे निवडा.',
+        startMatch: 'सामना सुरू करा',
+        aiSectionTitle: 'AI काठिण्य, गती आणि नावे',
+        aiDifficulty: 'AI काठिण्य',
+        aiThinkingSpeed: 'AI विचार करण्याची गती',
+        customizeAiNames: 'AI खेळाडूंची नावे बदला',
+        playersAny: 'खेळाडू (कोणतेही ३+, मूळ ४)',
+        roundsUnlimited: 'फेऱ्या (अमर्यादित, मूळ ७)',
+        boardLayout: 'बोर्ड रचना',
+        horizontalRows: 'आडव्या रांगा',
+        verticalColumns: 'उभे स्तंभ',
+        variantATitle: 'प्रकार अ: "मी जिंकेन" कॉल',
+        variantADesc: 'फेरीच्या सुरुवातीला जिंकण्याचा अंदाज लावा — जिंकल्यास वजा बोनस, हरल्यास दंड.',
+        winBonusNeg: 'जिंकल्यास बोनस (उणे)',
+        lossPenaltyPos: 'हरल्यास दंड (अधिक)',
+        variantBTitle: 'प्रकार ब: नशिबावर आधारित जोकर ओव्हरराइड (आडवून धरलेले कार्ड बाद)',
+        variantBDesc: 'कोणत्याही वैध रिकाम्या जागेवर जोकर ठेवा — ज्याच्याकडे ते अडवलेले कार्ड असेल ते तात्काळ बाद होईल.',
+        jokersInDeck: 'पत्त्यांमध्ये जोकर:',
+        jokerWord: 'जोकर',
+        jokersWord: 'जोकर',
+        faceCardsTenTitle: 'J / Q / K चे १० गुण मोजा',
+        faceCardsTenDesc: 'बंद = J(11), Q(12), K(13). चालू = J/Q/K सर्वांचे १० गुण.',
+        numPlayers2to6: 'खेळाडूंची संख्या (२–६)',
+        playersWord: 'खेळाडू',
+        deckVariant: 'पत्त्यांचा प्रकार',
+        classicGotu: 'क्लासिक गोटू चोर',
+        classicGotuDesc: '१ गुलाम काढलेला (५१ पत्ते). जोडी नसलेला गुलाम हरतो.',
+        singleJack: 'सिंगल जॅक चोर',
+        singleJackDesc: '३ गुलाम काढलेले (४९ पत्ते). फक्त बदामचा गुलाम (J♥) राहतो.',
+        oneJoker: '१-जोकर चोर',
+        oneJokerDesc: 'सर्व ४ गुलाम + १ जोकर (५३ पत्ते). एकटा जोकर हरतो.',
+        threeJokers: '३-जोकर चोर',
+        threeJokersDesc: 'सर्व ४ गुलाम + ३ जोकर (५५ पत्ते). २ जोकरची जोडी होते; १ हरतो.',
+        sameColorPairs: 'फक्त समान रंगाच्या जोड्या',
+        sameColorPairsDesc: 'लालसोबत लाल, काळ्यासोबत काळा.',
+        autoPairCards: 'आपोआप जोड्या बाद करा',
+        autoPairDesc: 'बंद = स्वतः जोड्या जुळवा (शिफारस केलेले).',
+        onlineLobby: 'ऑनलाइन मल्टीप्लेअर लॉबी',
+        yourId: 'तुमचा आयडी:',
+        roomCode: 'रूम कोड',
+        copy: 'कॉपी',
+        joinedPlayers: 'सामील खेळाडू',
+        host: 'होस्ट',
+        player: 'खेळाडू',
+        startJoined: 'सामील खेळाडूंसह सुरू करा',
+        fillAiStart: 'रिकाम्या जागी AI भरून सुरू करा',
+        waitingHostStart: 'होस्ट सामना सुरू करण्याची वाट पाहत आहे...',
+        matchSettings: 'सामन्याची सेटिंग्ज',
+        hostControlled: '(होस्टच्या नियंत्रणात)',
+        round: 'फेरी',
+        room: 'रूम:',
+        verticalView: '⇅ उभा बोर्ड',
+        horizontalView: '⇄ आडवा बोर्ड',
+        scoreboard: 'गुणफलक',
+        thinking: 'विचार करत आहे',
+        callBadge: 'कॉल',
+        winCallPhase: 'जिंकण्याचा कॉल — खाली तुमचे पत्ते तपासा',
+        winCallInfo: '"मी जिंकेन!" कॉल केल्यास १ल्या क्रमांकावर {bonus} गुण, आणि हरल्यास +{penalty} दंड गुण मिळतील.',
+        iWillWin: 'मी जिंकेन!',
+        noCall: 'कॉल नाही',
+        youChoseWait: 'तुमची निवड: {choice}. इतर खेळाडूंची वाट पाहत आहे...',
+        yourTurnPlay: 'तुमची पाळी — खेळण्यासाठी चमकणाऱ्या पत्त्यावर टॅप करा',
+        waitingFor: '{name} ची वाट पाहत आहे...',
+        yourHand: 'तुमचे पत्ते',
+        cancelJoker: 'जोकर रद्द करा',
+        passTurn: 'पाळी सोडा (Pass)',
+        matchComplete: '🏆 सामना समाप्त — {name} विजयी!',
+        roundComplete: 'फेरी {num} पूर्ण झाली',
+        matchTieInfo: 'सर्वाधिक जिंकलेल्या फेऱ्या ({wins}), टाय-ब्रेकर सर्वात कमी एकूण गुण ({pts}).',
+        colPlayer: 'खेळाडू',
+        colCardsLeft: 'उरलेले पत्ते',
+        colRoundPts: 'फेरीचे गुण',
+        colWins: 'विजय',
+        colTotalPts: 'एकूण गुण',
+        backToHome: 'मुख्यपृष्ठावर जा',
+        startRound: 'फेरी {num} सुरू करा',
+        waitingHostNext: 'होस्ट पुढील फेरी सुरू करण्याची वाट पाहत आहे...',
+        liveStandings: 'सध्याची गुणतालिका',
+        standingsNote: 'सर्वाधिक जिंकलेल्या फेऱ्या आणि त्यानंतर सर्वात कमी गुणांनुसार क्रमवारी.',
+        sameColorRank: 'समान रंग + अंक',
+        anySameRank: 'कोणताही समान अंक',
+        safeBadge: 'सुरक्षित!',
+        chorLabel: 'चोर:',
+        initialPairTitle: 'सुरुवातीच्या जोड्या बाद करा',
+        initialPairDesc: 'खालील पत्त्यांमधून कोणत्याही २ जुळणाऱ्या पत्त्यांवर टॅप करा आणि "जोडी बाद करा" दाबा. सर्व जोड्या झाल्यावर "जोड्या बाद झाल्या" दाबा.',
+        autoClearRemaining: 'उरलेल्या आपोआप बाद करा',
+        doneClearingPairs: 'जोड्या बाद झाल्या',
+        waitingInitialClear: 'इतर खेळाडू जोड्या बाद करण्याची वाट पाहत आहे...',
+        isTheChor: '{name} ठरला {title}!',
+        playNextRound: 'पुढील फेरी खेळा',
+        youPickedFrom: 'तुम्ही {name} कडून {card} उचलले!',
+        afterPickDesc: 'खाली तुमचे पत्ते तपासा (नवीन चिन्ह असलेले). जोडी जुळत असल्यास दोन्ही पत्ते निवडून "जोडी बाद करा" दाबा, नंतर "पाळी संपवा" दाबा.',
+        endTurn: 'पाळी संपवा',
+        yourTurnPick: 'तुमची पाळी! {name} कडून १ लपवलेले पत्ता उचला',
+        playersTurn: '{name} ची पाळी',
+        roundInProgress: 'फेरी सुरू आहे',
+        drawingHidden: 'पुढील सक्रिय खेळाडूकडून लपवलेले पत्ता उचलत आहे...',
+        cardWord: 'पत्ता',
+        cardsWord: 'पत्ते',
+        discardPair: 'जोडी बाद करा',
+        shuffleHand: 'पत्ते शफल करा',
+        youAreSafe: 'तुम्ही सुरक्षित आहात! उरलेला खेळ पहा.',
+        newBadge: 'नवीन',
+        slowDown: 'दुसरा मेसेज पाठवण्यापूर्वी थोडा थांबा.',
+        chatFail: 'मेसेज पाठवता आला नाही. Firestore Rules तपासा.',
+        leaveTitle: 'मुख्यपृष्ठावर जायचे का?',
+        leaveBody: 'सध्याचा खेळ किंवा लॉबी सोडून कार्ड गेम्स मुख्यपृष्ठावर जायचे का?',
+        cancel: 'रद्द करा',
+        goHome: 'मुख्यपृष्ठावर जा',
+        connectingFirebase: 'Firebase शी जोडले जात आहे. कृपया थोडा वेळ थांबून पुन्हा प्रयत्न करा.',
+        roomCreated: 'रूम {code} तयार झाली! मित्रांसोबत कोड शेअर करा.',
+        createRoomFail: 'ऑनलाइन रूम तयार करता आली नाही. Firestore Rules तपासा.',
+        invalidCode: 'वैध ६-अक्षरी रूम कोड टाका.',
+        roomNotFound: 'रूम {code} सापडली नाही.',
+        matchStarted: 'हा सामना आधीच सुरू झाला आहे.',
+        roomFull: 'ही रूम भरली आहे.',
+        joinedRoom: 'रूम {code} मध्ये सामील झालात!',
+        joinRoomFail: 'रूममध्ये सामील होता आले नाही.',
+        roomClosed: 'रूम बंद झाली.',
+        connErrorRoom: 'मल्टीप्लेअर रूममध्ये कनेक्शन त्रुटी.',
+        syncFail: 'ऑनलाइन चाल सिंक करता आली नाही.',
+        needMinPlayers: 'किमान {min} खेळाडू आवश्यक आहेत (किंवा "रिकाम्या जागी AI भरा" वापरा).',
+        tapGoldSlot: 'जोकर ठेवण्यासाठी बोर्डवरील कोणत्याही चमकणाऱ्या सोनेरी जागेवर टॅप करा.',
+        cannotPass: 'तुमच्याकडे खेळण्याजोगा पत्ता आहे, तुम्ही पाळी सोडू शकत नाही.',
+        autoClearedToast: 'उरलेल्या {n} जोड्या आपोआप बाद केल्या.',
+        stillHavePairs: 'तुमच्या हातात अजूनही जुळणाऱ्या जोड्या आहेत! त्या बाद करा किंवा "उरलेल्या आपोआप बाद करा" दाबा.',
+        handShuffled: 'तुमचे पत्ते शफल झाले आहेत.',
+        codeCopied: 'रूम कोड {code} कॉपी केला!',
+        diffLabels: { Rookie: 'नवखा (Rookie)', Easy: 'सोपे (Easy)', Medium: 'मध्यम (Medium)', Difficult: 'कठीण (Difficult)', Legendary: 'दिग्गज (Legendary)' },
+        speedLabels: { fast: 'वेगवान (~1.5s)', normal: 'सामान्य (~3s)', realistic: 'वास्तववादी (~5s)' }
+      }
+    };
+
+    function t(key, vars = {}) {
+      const lang = (window.app && window.app.lang) || 'en';
+      let str = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+      if (typeof str === 'string') {
+        Object.entries(vars).forEach(([k, v]) => {
+          str = str.replaceAll(`{${k}}`, String(v));
+        });
+      }
+      return str;
+    }
+
+    function renderRulesHtml(lang) {
+      if (lang === 'mr') {
+        return `
+          <section>
+            <h3 class="text-base font-bold text-yellow-300 mb-1.5">१. बदाम सत्ती (कोणतेही ३+ खेळाडू)</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>सम कार्ड वाटप (आपोआप ठेवलेले पत्ते):</strong> ३ किंवा त्यापेक्षा जास्त कितीही खेळाडू (मूळ ४) खेळू शकतात आणि प्रत्येक खेळाडूला नेहमी तंतोतंत समान संख्येने पत्ते मिळतात. उरलेले पत्ते (<code>एकूण पत्ते % खेळाडू</code>) बोर्डवर या प्राधान्यक्रमाने उघडे ठेवले जातात: आधी <strong>७</strong> (बदाम, इस्पिक, चौकट, किलवर), नंतर <strong>६</strong> (H, S, D, C), नंतर <strong>८</strong> (H, S, D, C), नंतर <strong>५</strong>, <strong>९</strong> आणि गरजेनुसार बाहेरच्या दिशेने.</li>
+              <li><strong>आडवा किंवा उभा बोर्ड:</strong> खेळादरम्यान कधीही ४ आडव्या रांगा (A ← 7 → K) किंवा ४ उभ्या स्तंभांमध्ये बदला.</li>
+              <li><strong>प्रकार अ — "मी जिंकेन" कॉल:</strong> पत्ते पाहिल्यानंतर कॉल केल्यास पहिल्या क्रमांकावर वजा बोनस गुण (मूळ -50), किंवा हरल्यास अधिक दंड गुण (मूळ +50) मिळतात.</li>
+              <li><strong>प्रकार ब — नशिबावर आधारित जोकर ओव्हरराइड (आडवून धरलेले कार्ड बाद):</strong> १, २ किंवा ३ जोकर मिसळले जातात. जोकरवर टॅप करून कोणत्याही वैध रिकाम्या जागेवर ठेवल्यास, ज्याच्याकडे ते अडवलेले कार्ड असेल ते तात्काळ उघड होऊन बाद होते.</li>
+              <li><strong>सामन्याचा विजेता:</strong> अमर्यादित फेऱ्या (मूळ ७, कोणतीही संख्या ठेवा). सर्वाधिक फेऱ्या जिंकणारा विजेता; बरोबरी झाल्यास सर्वात कमी एकूण गुण विजेता ठरतो.</li>
+            </ul>
+          </section>
+          <section>
+            <h3 class="text-base font-bold text-yellow-300 mb-1.5">२. गोटू चोर आणि जोकर चोर (२–६ खेळाडू)</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>४ पत्त्यांचे प्रकार:</strong> क्लासिक गोटू चोर (५१ पत्ते, १ गुलाम काढलेला), सिंगल जॅक चोर (४९ पत्ते, फक्त J♥), १-जोकर चोर (५३ पत्ते, सर्व ४ गुलाम + १ जोकर), आणि <strong>३-जोकर चोर</strong> (५५ पत्ते, सर्व ४ गुलाम + ३ जोकर — २ जोकरची जोडी होते आणि १ जोकर चोर राहतो).</li>
+              <li><strong>स्वतः जोड्या बाद करणे आणि उचललेले कार्ड पाहणे:</strong> सुरुवातीला हातातील जुळणाऱ्या जोड्यांवर टॅप करून त्या बाद करा. तुमच्या पाळीला पुढच्या खेळाडूकडून लपवलेले पत्ता उचला — उचललेले कार्ड <strong>नवीन</strong> चिन्हासह दिसेल, जोडी जुळल्यास बाद करा आणि <strong>पाळी संपवा</strong> दाबा.</li>
+            </ul>
+          </section>
+          <section>
+            <h3 class="text-base font-bold text-yellow-300 mb-1.5">३. ऑनलाइन रूम चॅट आणि AI</h3>
+            <p>ऑनलाइन रूममध्ये मित्रांशी मराठी किंवा इंग्रजीमध्ये गप्पा मारण्यासाठी वरच्या पट्टीतील <strong>💬 गप्पा</strong> बटनावर टॅप करा (कमाल १६० अक्षरे, शेवटचे ४० मेसेज). ५ AI स्तर (<strong>नवखा, सोपे, मध्यम, कठीण, दिग्गज</strong>), AI ची नावे आणि विचार करण्याची गती निवडा.</p>
+          </section>
+        `;
+      }
+      return `
+        <section>
+          <h3 class="text-base font-bold text-yellow-300 mb-1.5">1. Badam Satti (Any 3+ Players)</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Equal Card Distribution (Automatic Pre-Placed Cards):</strong> Any number of players (3 or more, default 4) can play, and every player always receives the exact same number of cards. The remainder (<code>totalCards % numPlayers</code>) is pre-placed open on the board in priority order: <strong>7s</strong> (Hearts, Spades, Diamonds, Clubs), then <strong>6s</strong> (H, S, D, C), then <strong>8s</strong> (H, S, D, C), then <strong>5s</strong> (H, S, D, C), then <strong>9s</strong> (H, S, D, C), and outward as needed.</li>
+            <li><strong>Horizontal or Vertical Board:</strong> Switch live anytime between 4 horizontal suit rows (A ← 7 → K) or 4 vertical suit columns side-by-side.</li>
+            <li><strong>Variant A — "I Will Win" Call:</strong> After seeing your cards, call "I Will Win!" for negative bonus points (default -50) if you finish 1st, or positive penalty points (default +50) if you lose.</li>
+            <li><strong>Variant B — Luck-Based Joker Override (Blocked Card Discard):</strong> 1, 2, or 3 Jokers are shuffled in. Tap a Joker to highlight valid empty slots; placing it on a slot where another player is holding back/blocking that card immediately reveals and discards that blocked card from whoever holds it.</li>
+            <li><strong>Match Winner:</strong> Unlimited rounds (default 7, set any number). Most rounds won wins; tie-breaker is lowest total points.</li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="text-base font-bold text-yellow-300 mb-1.5">2. Gotu Chor &amp; Joker Chor (2–6 Players)</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>4 Deck Variants:</strong> Classic Gotu Chor (51 cards, 1 Jack removed), Single Jack Chor (49 cards, only J♥), 1-Joker Chor (53 cards, all 4 Jacks + 1 Joker), and <strong>3-Jokers Chor</strong> (55 cards, all 4 Jacks + 3 Jokers where any 2 Jokers pair up, leaving 1 unpaired Joker as Chor).</li>
+            <li><strong>Manual Pair Clearing &amp; Visible Pick:</strong> At round start, tap matching cards in your hand to discard pairs. On your turn, pick a hidden card from the next player—see the exact card you picked with a glowing <strong>NEW</strong> badge, manually discard any resulting pair, then tap <strong>End Turn</strong>. (Optional Auto-Pair toggle available in Setup).</li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="text-base font-bold text-yellow-300 mb-1.5">3. Online Room Chat &amp; AI</h3>
+          <p>In online rooms, tap the <strong>💬 Chat</strong> button in the header to text with friends in English or Marathi (160-character limit, latest 40 messages). Choose from 5 AI difficulties (<strong>Rookie, Easy, Medium, Difficult, Legendary</strong>), customize every AI player's name, and pick AI thinking speed (Fast ~1.5s, Normal ~3s, or Realistic ~5s).</p>
+        </section>
+      `;
+    }
 
     // =========================================================================
     // WEB AUDIO API ENGINE (AMBIENT LOUNGE MUSIC + CRISP SFX, 100% OFFLINE)
@@ -455,7 +862,7 @@
       updateButtons() {
         const mLabel = document.getElementById('music-label');
         const mBtn = document.getElementById('btn-music');
-        if (mLabel) mLabel.textContent = this.musicOn ? 'Music: On' : 'Music: Off';
+        if (mLabel) mLabel.textContent = this.musicOn ? t('musicOn') : t('musicOff');
         if (mBtn) {
           mBtn.classList.toggle('border-yellow-400', this.musicOn);
           mBtn.classList.toggle('text-yellow-200', this.musicOn);
@@ -463,16 +870,16 @@
         const sIcon = document.getElementById('sfx-icon');
         const sLabel = document.getElementById('sfx-label');
         if (sIcon) sIcon.textContent = this.sfxOn ? '🔊' : '🔇';
-        if (sLabel) sLabel.textContent = this.sfxOn ? 'SFX: On' : 'SFX: Off';
+        if (sLabel) sLabel.textContent = this.sfxOn ? t('sfxOn') : t('sfxOff');
       },
 
       startMusicLoop() {
         if (this.musicTimer) return;
         const chords = [
-          [261.63, 329.63, 392.00, 493.88], // Cmaj7
-          [220.00, 261.63, 329.63, 392.00], // Am7
-          [174.61, 220.00, 261.63, 329.63], // Fmaj7
-          [196.00, 246.94, 293.66, 329.63]  // G6
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 329.63],
+          [196.00, 246.94, 293.66, 329.63]
         ];
         const bassNotes = [130.81, 110.00, 87.31, 98.00];
         const melodyScale = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77];
@@ -561,6 +968,9 @@
 
         if (type === 'click') {
           tone(520, 0.06, 'sine', 0.08);
+        } else if (type === 'chat') {
+          tone(660, 0.07, 'sine', 0.08, 0);
+          tone(880, 0.09, 'sine', 0.09, 0.06);
         } else if (type === 'card') {
           tone(340, 0.07, 'triangle', 0.14);
           tone(510, 0.06, 'sine', 0.09, 0.03);
@@ -777,11 +1187,11 @@
           r.y += r.vy;
           r.vy += 0.12;
 
-          for (let t = 0; t < r.trail.length; t++) {
-            const pt = r.trail[t];
+          for (let tIdx = 0; tIdx < r.trail.length; tIdx++) {
+            const pt = r.trail[tIdx];
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y, 1.5 + t * 0.25, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(253, 224, 71, ${(t + 1) / r.trail.length * 0.7})`;
+            ctx.arc(pt.x, pt.y, 1.5 + tIdx * 0.25, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(253, 224, 71, ${(tIdx + 1) / r.trail.length * 0.7})`;
             ctx.fill();
           }
           ctx.beginPath();
@@ -873,12 +1283,13 @@
       1: 'A', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7',
       8: '8', 9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K'
     };
+    const PREPLACE_RANK_ORDER = [7, 6, 8, 5, 9, 4, 10, 3, 11, 2, 12, 1, 13];
     const DEFAULT_AI_NAMES = ['Aarav', 'Diya', 'Rohan', 'Meera', 'Kabir', 'Ananya'];
     const DIFFICULTIES = ['Rookie', 'Easy', 'Medium', 'Difficult', 'Legendary'];
     const AI_SPEEDS = {
-      fast: { label: 'Fast (~1.5s)', min: 1100, max: 1800 },
-      normal: { label: 'Normal (~3s)', min: 2500, max: 3500 },
-      realistic: { label: 'Realistic (~5s)', min: 3500, max: 5200 }
+      fast: { min: 1100, max: 1800 },
+      normal: { min: 2500, max: 3500 },
+      realistic: { min: 3500, max: 5200 }
     };
 
     function shuffle(arr) {
@@ -955,20 +1366,20 @@
           currentUser = user;
           firebaseReady = !!user;
           if (dot) dot.className = user ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'w-1.5 h-1.5 rounded-full bg-amber-400';
-          if (txt) txt.textContent = user ? 'Online Ready' : 'Connecting...';
+          if (txt) txt.textContent = user ? t('onlineReady') : t('connecting');
         });
       } catch (err) {
         console.error('Firebase init error:', err);
         if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
-        if (txt) txt.textContent = 'Offline Mode';
+        if (txt) txt.textContent = t('offlineMode');
       }
     }
 
     // =========================================================================
-    // BADAM SATTI ENGINE
+    // BADAM SATTI ENGINE (EVEN DISTRIBUTION FOR ANY 3+ PLAYERS, UNLIMITED ROUNDS)
     // =========================================================================
     function createBadamSattiRound(players, settings, roundIndex) {
-      const numPlayers = players.length;
+      const numPlayers = Math.max(1, players.length);
       const deck = [];
       for (const suit of SUITS) {
         for (let rank = 1; rank <= 13; rank++) {
@@ -980,15 +1391,22 @@
         deck.push({ id: `JOKER-${i}`, type: 'joker', suit: null, rank: null });
       }
 
-      let sevensToRemove = 0;
-      if (numJokers === 0) {
-        const standardMap = { 3: 1, 4: 0, 5: 2, 6: 4, 7: 3 };
-        sevensToRemove = standardMap[numPlayers] ?? (deck.length % numPlayers);
-      } else {
-        sevensToRemove = Math.min(deck.length % numPlayers, 4);
+      const remainder = deck.length % numPlayers;
+      const prePlacedCards = [];
+      const prePlacedIds = new Set();
+
+      if (remainder > 0) {
+        for (const rank of PREPLACE_RANK_ORDER) {
+          for (const suit of SUITS) {
+            if (prePlacedCards.length >= remainder) break;
+            const id = `${suit}-${rank}`;
+            prePlacedIds.add(id);
+            prePlacedCards.push({ suit, rank });
+          }
+          if (prePlacedCards.length >= remainder) break;
+        }
       }
 
-      const removedSevens = SUITS.slice(0, sevensToRemove);
       const board = {
         H: { low: null, high: null, slots: {} },
         S: { low: null, high: null, slots: {} },
@@ -997,15 +1415,17 @@
       };
 
       const filteredDeck = deck.filter((c) => {
-        if (c.type === 'normal' && c.rank === 7 && removedSevens.includes(c.suit)) {
-          board[c.suit].low = 7;
-          board[c.suit].high = 7;
-          board[c.suit].slots[7] = { type: 'normal', suit: c.suit, rank: 7, byName: 'Table' };
+        if (c.type === 'normal' && prePlacedIds.has(c.id)) {
+          const track = board[c.suit];
+          if (track.low === null || c.rank < track.low) track.low = c.rank;
+          if (track.high === null || c.rank > track.high) track.high = c.rank;
+          track.slots[c.rank] = { type: 'normal', suit: c.suit, rank: c.rank, byName: 'Table' };
           return false;
         }
         return true;
       });
 
+      const cardsPerPlayer = Math.floor(filteredDeck.length / numPlayers);
       const shuffled = shuffle(filteredDeck);
       const hands = {};
       players.forEach((p) => { hands[p.id] = []; });
@@ -1016,7 +1436,7 @@
 
       let startingTurn = roundIndex % numPlayers;
       let mustPlaySevenHearts = false;
-      if (!removedSevens.includes('H')) {
+      if (!prePlacedIds.has('H-7')) {
         const holderIdx = players.findIndex((p) =>
           hands[p.id].some((c) => c.type === 'normal' && c.suit === 'H' && c.rank === 7)
         );
@@ -1029,9 +1449,9 @@
       const winCalls = {};
       players.forEach((p) => { winCalls[p.id] = null; });
 
-      const prePlacedText = removedSevens.length > 0
-        ? `Pre-placed for equal distribution: ${removedSevens.map((s) => '7' + SUIT_SYMBOL[s]).join(', ')}.`
-        : 'All cards dealt equally. Holder of 7♥ starts the round.';
+      const prePlacedText = prePlacedCards.length > 0
+        ? `Pre-placed for equal distribution (${cardsPerPlayer} cards each): ${prePlacedCards.map((c) => RANK_LABEL[c.rank] + SUIT_SYMBOL[c.suit]).join(', ')}.`
+        : `All ${deck.length} cards dealt equally (${cardsPerPlayer} each). Holder of 7♥ starts the round.`;
 
       return {
         roundNumber: roundIndex + 1,
@@ -1040,7 +1460,7 @@
         hands,
         turnIndex: startingTurn,
         mustPlaySevenHearts,
-        removedSevens,
+        prePlacedCards,
         winCalls,
         passLog: [],
         lastAction: prePlacedText,
@@ -1155,17 +1575,24 @@
     }
 
     function getInvalidPairReason(cardA, cardB, sameColorOnly) {
-      if (!cardA || !cardB || cardA.id === cardB.id) return 'Select two distinct cards to form a pair.';
+      const mr = window.app && window.app.lang === 'mr';
+      if (!cardA || !cardB || cardA.id === cardB.id) {
+        return mr ? 'जोडी बनवण्यासाठी २ वेगळे पत्ते निवडा.' : 'Select two distinct cards to form a pair.';
+      }
       if (cardA.type === 'joker' || cardB.type === 'joker') {
-        return 'Invalid match: A Joker can only pair with another Joker!';
+        return mr ? 'चुकीची जोडी: जोकरची जोडी फक्त दुसऱ्या जोकरसोबतच होऊ शकते!' : 'Invalid match: A Joker can only pair with another Joker!';
       }
       if (cardA.rank !== cardB.rank) {
-        return `Invalid match: ${cardLabel(cardA)} and ${cardLabel(cardB)} do not have the same rank!`;
+        return mr
+          ? `चुकीची जोडी: ${cardLabel(cardA)} आणि ${cardLabel(cardB)} यांचे अंक समान नाहीत!`
+          : `Invalid match: ${cardLabel(cardA)} and ${cardLabel(cardB)} do not have the same rank!`;
       }
       if (sameColorOnly && SUIT_COLOR[cardA.suit] !== SUIT_COLOR[cardB.suit]) {
-        return `Invalid match: Same-Color Pairs Only is enabled (${cardLabel(cardA)} & ${cardLabel(cardB)} are different colors)!`;
+        return mr
+          ? `चुकीची जोडी: फक्त समान रंगाच्या जोड्या सुरू आहेत (${cardLabel(cardA)} आणि ${cardLabel(cardB)} वेगळ्या रंगाचे आहेत)!`
+          : `Invalid match: Same-Color Pairs Only is enabled (${cardLabel(cardA)} & ${cardLabel(cardB)} are different colors)!`;
       }
-      return 'Invalid match!';
+      return mr ? 'चुकीची जोडी!' : 'Invalid match!';
     }
 
     function canPairGotu(c1, c2, sameColorRequired) {
@@ -1290,11 +1717,17 @@
     // =========================================================================
     const app = {
       playerName: 'Player',
+      lang: (function () { try { return localStorage.getItem('card_games_lang') || 'en'; } catch (e) { return 'en'; } })(),
       view: 'home',
       selectedGame: 'badam',
       mode: 'offline',
       roomCode: null,
       roomUnsub: null,
+      chatUnsub: null,
+      chatMessages: [],
+      chatOpen: false,
+      chatUnread: 0,
+      lastChatSentAt: 0,
       state: null,
       selectedJokerId: null,
       selectedGotuIds: [],
@@ -1332,7 +1765,65 @@
       init() {
         initFirebase();
         audioEngine.updateButtons();
+        this.applyStaticTranslations();
         this.render();
+      },
+
+      toggleLanguage() {
+        audioEngine.play('click');
+        this.lang = this.lang === 'en' ? 'mr' : 'en';
+        try { localStorage.setItem('card_games_lang', this.lang); } catch (e) {}
+        document.documentElement.lang = this.lang;
+        audioEngine.updateButtons();
+        this.applyStaticTranslations();
+        this.render();
+        this.renderChatMessages();
+      },
+
+      applyStaticTranslations() {
+        const langBtn = document.getElementById('lang-label');
+        if (langBtn) langBtn.textContent = this.lang === 'en' ? 'मराठी' : 'EN';
+        const titleEl = document.getElementById('hdr-title');
+        if (titleEl) titleEl.textContent = t('appTitle');
+        const rulesBtn = document.getElementById('btn-rules');
+        if (rulesBtn) rulesBtn.textContent = t('rules');
+        const homeBtn = document.getElementById('btn-home');
+        if (homeBtn) homeBtn.textContent = t('home');
+        const chatBtnLabel = document.getElementById('chat-btn-label');
+        if (chatBtnLabel) chatBtnLabel.textContent = t('chat');
+        const chatDrawerTitle = document.getElementById('chat-drawer-title');
+        if (chatDrawerTitle) chatDrawerTitle.textContent = '💬 ' + t('roomChat');
+        const chatInput = document.getElementById('chat-input');
+        if (chatInput) chatInput.placeholder = t('chatPlaceholder');
+        const chatSend = document.getElementById('chat-send-btn');
+        if (chatSend) chatSend.textContent = t('send');
+        const volLabel = document.getElementById('vol-label');
+        if (volLabel) volLabel.textContent = t('musicVolume');
+        const rulesTitle = document.getElementById('rules-modal-title');
+        if (rulesTitle) rulesTitle.textContent = t('rulesTitle');
+        const rulesClose = document.getElementById('rules-close-btn');
+        if (rulesClose) rulesClose.textContent = t('close');
+        const rulesBody = document.getElementById('rules-modal-body');
+        if (rulesBody) rulesBody.innerHTML = renderRulesHtml(this.lang);
+
+        const quickBar = document.getElementById('chat-quick-bar');
+        if (quickBar) {
+          const chips = t('quickChats');
+          quickBar.innerHTML = chips.map((msg) => `
+            <button type="button" onclick="app.sendQuickChat('${escapeHtml(msg).replace(/'/g, "\\'")}')"
+              class="px-2 py-1 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-600/50 text-[11px] text-emerald-100 whitespace-nowrap transition">
+              ${escapeHtml(msg)}
+            </button>
+          `).join('');
+        }
+
+        const dot = document.getElementById('conn-dot');
+        const txt = document.getElementById('conn-text');
+        if (dot && txt) {
+          if (dot.className.includes('bg-emerald-400')) txt.textContent = t('onlineReady');
+          else if (dot.className.includes('bg-rose-400')) txt.textContent = t('offlineMode');
+          else txt.textContent = t('connecting');
+        }
       },
 
       toggleVolumePopover() {
@@ -1369,8 +1860,136 @@
         }, 3600);
       },
 
+      toggleChatDrawer(forceState) {
+        if (this.mode !== 'online' || !this.roomCode) return;
+        this.chatOpen = typeof forceState === 'boolean' ? forceState : !this.chatOpen;
+        const drawer = document.getElementById('chat-drawer');
+        if (drawer) {
+          drawer.classList.toggle('hidden', !this.chatOpen);
+          drawer.classList.toggle('flex', this.chatOpen);
+        }
+        if (this.chatOpen) {
+          this.chatUnread = 0;
+          this.updateChatBadge();
+          this.renderChatMessages();
+          const input = document.getElementById('chat-input');
+          if (input) input.focus();
+        }
+      },
+
+      updateChatBadge() {
+        const badge = document.getElementById('chat-unread-badge');
+        if (!badge) return;
+        if (this.chatUnread > 0 && !this.chatOpen) {
+          badge.textContent = this.chatUnread > 9 ? '9+' : String(this.chatUnread);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      },
+
+      subscribeToChat(code) {
+        if (this.chatUnsub) {
+          this.chatUnsub();
+          this.chatUnsub = null;
+        }
+        this.chatMessages = [];
+        this.chatUnread = 0;
+        this.updateChatBadge();
+        const label = document.getElementById('chat-room-label');
+        if (label) label.textContent = code || '';
+        if (!fbDb || !code) return;
+
+        let initialLoad = true;
+        const msgCol = collection(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', code, 'messages');
+        const q = query(msgCol, orderBy('createdAt', 'desc'), limit(40));
+        this.chatUnsub = onSnapshot(q, (snap) => {
+          const nextMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse();
+          if (!initialLoad && nextMessages.length > this.chatMessages.length) {
+            const newest = nextMessages[nextMessages.length - 1];
+            if (newest && newest.senderId !== this.getMyId()) {
+              audioEngine.play('chat');
+              if (!this.chatOpen) {
+                this.chatUnread++;
+                this.updateChatBadge();
+              }
+            }
+          }
+          initialLoad = false;
+          this.chatMessages = nextMessages;
+          this.renderChatMessages();
+        }, (err) => {
+          console.error('Chat listener error:', err);
+        });
+      },
+
+      renderChatMessages() {
+        const list = document.getElementById('chat-messages-list');
+        if (!list) return;
+        const myId = this.getMyId();
+        if (!this.chatMessages.length) {
+          list.innerHTML = `<div class="text-center text-emerald-200/60 py-6">${escapeHtml(t('noMessages'))}</div>`;
+          return;
+        }
+        list.innerHTML = this.chatMessages.map((m) => {
+          const isMe = m.senderId === myId;
+          const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <div class="max-w-[85%] rounded-2xl px-3 py-1.5 ${isMe ? 'bg-yellow-400/25 border border-yellow-400/40 text-yellow-50' : 'bg-emerald-900/80 border border-emerald-700/60 text-emerald-50'}">
+                <div class="flex items-center gap-2 text-[10px] opacity-80 mb-0.5">
+                  <span class="font-bold">${escapeHtml(isMe ? t('you') : (m.senderName || 'Player'))}</span>
+                  <span>${escapeHtml(time)}</span>
+                </div>
+                <div class="break-words leading-snug">${escapeHtml(m.text || '')}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        list.scrollTop = list.scrollHeight;
+      },
+
+      async sendQuickChat(text) {
+        await this.sendRoomChatMessage(text);
+      },
+
+      async handleChatSubmit() {
+        const input = document.getElementById('chat-input');
+        if (!input) return;
+        const raw = input.value;
+        input.value = '';
+        await this.sendRoomChatMessage(raw);
+      },
+
+      async sendRoomChatMessage(raw) {
+        const text = (raw || '').trim().slice(0, 160);
+        if (!text || !this.roomCode || !fbDb || !currentUser) return;
+
+        const now = Date.now();
+        if (now - this.lastChatSentAt < 900) {
+          this.toast(t('slowDown'), 'warn');
+          return;
+        }
+        this.lastChatSentAt = now;
+        try {
+          const msgCol = collection(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', this.roomCode, 'messages');
+          await addDoc(msgCol, {
+            senderId: currentUser.uid,
+            senderName: this.playerName,
+            text,
+            lang: this.lang,
+            createdAt: now
+          });
+        } catch (err) {
+          console.error('Chat send error:', err);
+          this.toast(t('chatFail'), 'error');
+        }
+      },
+
       openRulesModal() {
         audioEngine.play('click');
+        const rulesBody = document.getElementById('rules-modal-body');
+        if (rulesBody) rulesBody.innerHTML = renderRulesHtml(this.lang);
         const m = document.getElementById('rules-modal');
         m.classList.remove('hidden');
         m.classList.add('flex');
@@ -1424,6 +2043,19 @@
           this.roomUnsub();
           this.roomUnsub = null;
         }
+        if (this.chatUnsub) {
+          this.chatUnsub();
+          this.chatUnsub = null;
+        }
+        this.chatMessages = [];
+        this.chatUnread = 0;
+        this.chatOpen = false;
+        const drawer = document.getElementById('chat-drawer');
+        if (drawer) {
+          drawer.classList.add('hidden');
+          drawer.classList.remove('flex');
+        }
+        this.updateChatBadge();
       },
 
       goHome() {
@@ -1441,11 +2073,11 @@
         if (this.view === 'home') return;
         audioEngine.play('click');
         this.showModal(
-          'Return to Home?',
-          'Leave your current game or lobby and go back to the Card Games home screen?',
+          t('leaveTitle'),
+          t('leaveBody'),
           [
-            { label: 'Cancel', className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-white' },
-            { label: 'Go Home', className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white', onClick: () => this.goHome() }
+            { label: t('cancel'), className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-white' },
+            { label: t('goHome'), className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white', onClick: () => this.goHome() }
           ]
         );
       },
@@ -1461,7 +2093,7 @@
       async createOnlineRoom(gameType) {
         audioEngine.play('click');
         if (!firebaseReady || !fbDb || !currentUser) {
-          this.toast('Still connecting to Firebase. Please wait a moment and try again.', 'error');
+          this.toast(t('connectingFirebase'), 'error');
           return;
         }
         this.selectedGame = gameType;
@@ -1493,41 +2125,40 @@
           const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', code);
           await setDoc(ref, roomDoc);
           this.subscribeToRoom(code);
-          this.toast(`Room ${code} created! Share the code with friends.`, 'success');
+          this.toast(t('roomCreated', { code }), 'success');
         } catch (err) {
           console.error(err);
-          this.toast('Failed to create online room. Check Firestore Rules.', 'error');
+          this.toast(t('createRoomFail'), 'error');
         }
       },
 
       async joinOnlineRoom(codeInput) {
         audioEngine.play('click');
         if (!firebaseReady || !fbDb || !currentUser) {
-          this.toast('Still connecting to Firebase. Please wait a moment and try again.', 'error');
+          this.toast(t('connectingFirebase'), 'error');
           return;
         }
         const code = (codeInput || '').trim().toUpperCase();
         if (code.length !== 6) {
-          this.toast('Enter a valid 6-character room code.', 'warn');
+          this.toast(t('invalidCode'), 'warn');
           return;
         }
         try {
           const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', code);
           const snap = await getDoc(ref);
           if (!snap.exists()) {
-            this.toast(`Room ${code} not found.`, 'error');
+            this.toast(t('roomNotFound', { code }), 'error');
             return;
           }
           const data = snap.data();
           const alreadyIn = data.players.some((p) => p.id === currentUser.uid);
           if (!alreadyIn) {
             if (data.status !== 'lobby') {
-              this.toast('This match has already started.', 'warn');
+              this.toast(t('matchStarted'), 'warn');
               return;
             }
-            const maxPlayers = data.gameType === 'badam' ? 7 : 6;
-            if (data.players.length >= maxPlayers) {
-              this.toast('This room is full.', 'warn');
+            if (data.gameType !== 'badam' && data.players.length >= 6) {
+              this.toast(t('roomFull'), 'warn');
               return;
             }
             const updatedPlayers = [
@@ -1546,22 +2177,23 @@
           this.mode = 'online';
           this.selectedGame = data.gameType;
           this.subscribeToRoom(code);
-          this.toast(`Joined room ${code}!`, 'success');
+          this.toast(t('joinedRoom', { code }), 'success');
         } catch (err) {
           console.error(err);
-          this.toast('Could not join room.', 'error');
+          this.toast(t('joinRoomFail'), 'error');
         }
       },
 
       subscribeToRoom(code) {
         this.clearTimersAndSubs();
         this.roomCode = code;
+        this.subscribeToChat(code);
         const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'card_games_rooms', code);
         this.roomUnsub = onSnapshot(
           ref,
           (snap) => {
             if (!snap.exists()) {
-              this.toast('Room was closed.', 'warn');
+              this.toast(t('roomClosed'), 'warn');
               this.goHome();
               return;
             }
@@ -1577,7 +2209,7 @@
           },
           (err) => {
             console.error('Room listener error:', err);
-            this.toast('Connection error in multiplayer room.', 'error');
+            this.toast(t('connErrorRoom'), 'error');
           }
         );
       },
@@ -1589,7 +2221,7 @@
             await setDoc(ref, { ...this.state, updatedAt: Date.now() });
           } catch (err) {
             console.error('Failed to sync state:', err);
-            this.toast('Failed to sync move online.', 'error');
+            this.toast(t('syncFail'), 'error');
           }
         } else {
           this.render();
@@ -1609,8 +2241,10 @@
         const players = [
           { id: 'local-human', name: this.playerName, isAI: false, wins: 0, totalPoints: 0, chorCount: 0 }
         ];
-        for (let i = 1; i < settings.numPlayers; i++) {
-          const customName = (settings.aiNames[i - 1] || DEFAULT_AI_NAMES[(i - 1) % DEFAULT_AI_NAMES.length]).trim() || `AI ${i}`;
+        const totalPlayers = Math.max(isBadam ? 3 : 2, Number(settings.numPlayers || 4));
+        for (let i = 1; i < totalPlayers; i++) {
+          const fallbackName = i <= DEFAULT_AI_NAMES.length ? DEFAULT_AI_NAMES[i - 1] : `AI ${i}`;
+          const customName = (settings.aiNames[i - 1] || fallbackName).trim() || `AI ${i}`;
           players.push({
             id: `ai-${i}`,
             name: customName,
@@ -1652,7 +2286,8 @@
           let aiIdx = 0;
           const aiNames = this.state.settings.aiNames || DEFAULT_AI_NAMES;
           while (players.length < targetCount) {
-            const name = (aiNames[aiIdx] || DEFAULT_AI_NAMES[aiIdx % DEFAULT_AI_NAMES.length]).trim() || `AI ${aiIdx + 1}`;
+            const fallbackName = aiIdx < DEFAULT_AI_NAMES.length ? DEFAULT_AI_NAMES[aiIdx] : `AI ${aiIdx + 1}`;
+            const name = (aiNames[aiIdx] || fallbackName).trim() || `AI ${aiIdx + 1}`;
             players.push({
               id: `ai-${Date.now()}-${aiIdx}`,
               name,
@@ -1665,7 +2300,7 @@
           }
         }
         if (players.length < minPlayers) {
-          this.toast(`Need at least ${minPlayers} players (or use "Fill Empty Seats with AI").`, 'warn');
+          this.toast(t('needMinPlayers', { min: minPlayers }), 'warn');
           return;
         }
 
@@ -1731,7 +2366,7 @@
           this.selectedJokerId = null;
         } else {
           this.selectedJokerId = cardId;
-          this.toast('Tap any glowing gold slot on the board to place your Joker.', 'info');
+          this.toast(t('tapGoldSlot'), 'info');
         }
         this.render();
       },
@@ -1838,7 +2473,7 @@
         const hasValid = hand.some((c) => isCardPlayableBadam(c, round.board, round.mustPlaySevenHearts));
         if (hasValid) {
           audioEngine.play('error');
-          this.toast('You have a playable card and cannot pass.', 'warn');
+          this.toast(t('cannotPass'), 'warn');
           return;
         }
         audioEngine.play('pass');
@@ -1955,7 +2590,7 @@
         this.selectedGotuIds = [];
         if (res.discardedPairs.length > 0) {
           audioEngine.play('pair');
-          this.toast(`Auto-cleared ${res.discardedPairs.length} remaining pair(s).`, 'success');
+          this.toast(t('autoClearedToast', { n: res.discardedPairs.length }), 'success');
         }
         if (round.hands[myId].length === 0 && !round.safeIds.includes(myId)) {
           round.safeIds.push(myId);
@@ -1969,7 +2604,7 @@
         const hand = round.hands[myId] || [];
         if (hasAnyPairInHand(hand, this.state.settings.sameColorPairs)) {
           audioEngine.play('error');
-          this.toast('You still have matching pairs in your hand! Discard them or tap "Auto-Clear Remaining".', 'warn');
+          this.toast(t('stillHavePairs'), 'warn');
           return;
         }
         audioEngine.play('click');
@@ -1999,7 +2634,7 @@
         this.state.round.hands[myId] = shuffle(this.state.round.hands[myId]);
         if (!this.state.round.shuffledFlags) this.state.round.shuffledFlags = {};
         this.state.round.shuffledFlags[myId] = true;
-        this.toast('Your hand has been shuffled.', 'info');
+        this.toast(t('handShuffled'), 'info');
         await this.pushState();
       },
 
@@ -2275,7 +2910,12 @@
       render() {
         const root = document.getElementById('app-root');
         const btnHome = document.getElementById('btn-home');
+        const btnChat = document.getElementById('btn-chat');
         if (btnHome) btnHome.classList.toggle('hidden', this.view === 'home');
+        if (btnChat) {
+          const showChat = this.mode === 'online' && !!this.roomCode && (this.view === 'lobby' || this.view === 'game');
+          btnChat.classList.toggle('hidden', !showChat);
+        }
 
         if (this.view === 'home') {
           root.innerHTML = this.renderHome();
@@ -2297,18 +2937,18 @@
               <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-emerald-800 border border-yellow-400/50 flex items-center justify-center text-xl">👤</div>
                 <div class="flex-1">
-                  <label class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold block">Your Display Name</label>
+                  <label class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold block">${escapeHtml(t('displayName'))}</label>
                   <input type="text" maxlength="16" value="${escapeHtml(this.playerName)}"
                     onchange="app.setPlayerName(this.value)"
                     class="mt-0.5 w-full bg-emerald-950/90 border border-emerald-600/70 rounded-xl px-3 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-yellow-400" />
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                <input id="join-code-input" type="text" maxlength="6" placeholder="6-CHAR ROOM CODE"
+                <input id="join-code-input" type="text" maxlength="6" placeholder="${escapeHtml(t('roomCodePlaceholder'))}"
                   class="uppercase tracking-widest font-mono font-bold text-center text-sm px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-600/70 text-yellow-200 flex-1 focus:outline-none focus:border-yellow-400" />
                 <button onclick="app.joinOnlineRoom(document.getElementById('join-code-input').value)"
                   class="gold-btn px-4 py-2 rounded-xl text-sm whitespace-nowrap">
-                  Join Room
+                  ${escapeHtml(t('joinRoom'))}
                 </button>
               </div>
             </div>
@@ -2317,20 +2957,20 @@
               <div class="felt-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-xl">
                 <div class="space-y-3">
                   <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600/30 border border-rose-400/50 text-rose-200">3–7 Players</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600/30 border border-rose-400/50 text-rose-200">${escapeHtml(t('any3Players'))}</span>
                     <span class="text-2xl font-black text-rose-400">7♥</span>
                   </div>
-                  <h3 class="text-2xl font-extrabold text-yellow-300">Badam Satti</h3>
+                  <h3 class="text-2xl font-extrabold text-yellow-300">${escapeHtml(t('badamTitle'))}</h3>
                   <p class="text-sm text-emerald-100/85 leading-relaxed">
-                    Build all 4 suits outward from 7. Features Horizontal &amp; Vertical board layouts, automatic Satti removal, "I Will Win" Call, 1–3 Jokers Override (आडवून धरलाय), and 5 AI difficulty levels.
+                    ${escapeHtml(t('badamDesc'))}
                   </p>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 pt-2">
                   <button onclick="app.openOfflineSetup('badam')" class="gold-btn py-2.5 px-3 rounded-xl text-sm">
-                    Offline vs AI
+                    ${escapeHtml(t('offlineAi'))}
                   </button>
                   <button onclick="app.createOnlineRoom('badam')" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white transition">
-                    Create Online Room
+                    ${escapeHtml(t('createRoom'))}
                   </button>
                 </div>
               </div>
@@ -2338,20 +2978,20 @@
               <div class="felt-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-xl">
                 <div class="space-y-3">
                   <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600/30 border border-purple-400/50 text-purple-200">2–6 Players</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600/30 border border-purple-400/50 text-purple-200">${escapeHtml(t('players2to6'))}</span>
                     <span class="text-2xl font-black text-yellow-300">J♠ / 🃏</span>
                   </div>
-                  <h3 class="text-2xl font-extrabold text-yellow-300">Gotu Chor &amp; Joker Chor</h3>
+                  <h3 class="text-2xl font-extrabold text-yellow-300">${escapeHtml(t('gotuTitle'))}</h3>
                   <p class="text-sm text-emerald-100/85 leading-relaxed">
-                    4 variants including Classic Gotu, Single Jack, 1-Joker, and 3-Jokers Chor! See the exact card you pick, manually match &amp; discard pairs, shuffle your hand, and outsmart 5 AI levels.
+                    ${escapeHtml(t('chorDesc'))}
                   </p>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 pt-2">
                   <button onclick="app.openOfflineSetup('gotu')" class="gold-btn py-2.5 px-3 rounded-xl text-sm">
-                    Offline vs AI
+                    ${escapeHtml(t('offlineAi'))}
                   </button>
                   <button onclick="app.createOnlineRoom('gotu')" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white transition">
-                    Create Online Room
+                    ${escapeHtml(t('createRoom'))}
                   </button>
                 </div>
               </div>
@@ -2366,17 +3006,17 @@
           <div class="max-w-2xl mx-auto w-full felt-panel rounded-2xl p-5 sm:p-6 space-y-5 shadow-2xl">
             <div class="flex items-center justify-between border-b border-yellow-500/20 pb-3">
               <div>
-                <h2 class="text-xl font-extrabold text-yellow-300">${isBadam ? 'Badam Satti' : 'Gotu Chor'} — Offline Setup</h2>
-                <p class="text-xs text-emerald-200/80">Customize variants, AI difficulty, thinking speed, and AI names.</p>
+                <h2 class="text-xl font-extrabold text-yellow-300">${escapeHtml(isBadam ? t('badamTitle') : t('gotuShort'))} — ${escapeHtml(t('offlineSetup'))}</h2>
+                <p class="text-xs text-emerald-200/80">${escapeHtml(t('setupSubtitle'))}</p>
               </div>
-              <button onclick="app.goHome()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100">Back</button>
+              <button onclick="app.goHome()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100">${escapeHtml(t('back'))}</button>
             </div>
 
             ${isBadam ? this.renderBadamSettingsForm(this.badamConfig, false) : this.renderGotuSettingsForm(this.gotuConfig, false)}
 
             <div class="pt-2 flex justify-end">
               <button onclick="app.startOfflineMatch()" class="gold-btn w-full sm:w-auto px-8 py-3 rounded-xl text-base">
-                Start Match
+                ${escapeHtml(t('startMatch'))}
               </button>
             </div>
           </div>
@@ -2394,30 +3034,32 @@
             : `app.${this.selectedGame}Config.aiNames[${idx}] = this.value;`;
 
         const aiCount = Math.max(1, maxAiSlots);
+        const diffLabels = t('diffLabels');
+        const speedLabels = t('speedLabels');
         return `
           <div class="p-3.5 rounded-xl bg-emerald-950/65 border border-emerald-700/60 space-y-3">
-            <div class="font-bold text-yellow-200 text-sm">AI Difficulty, Speed &amp; Custom Names</div>
+            <div class="font-bold text-yellow-200 text-sm">${escapeHtml(t('aiSectionTitle'))}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block space-y-1">
-                <span class="text-xs text-emerald-200">AI Difficulty</span>
+                <span class="text-xs text-emerald-200">${escapeHtml(t('aiDifficulty'))}</span>
                 <select onchange="${handler('aiDifficulty', 'this.value')}"
                   class="w-full bg-emerald-900/90 border border-emerald-700 rounded-xl px-3 py-2 text-white text-xs sm:text-sm">
-                  ${DIFFICULTIES.map((d) => `<option value="${d}" ${cfg.aiDifficulty === d ? 'selected' : ''}>${d}</option>`).join('')}
+                  ${DIFFICULTIES.map((d) => `<option value="${d}" ${cfg.aiDifficulty === d ? 'selected' : ''}>${escapeHtml(diffLabels[d] || d)}</option>`).join('')}
                 </select>
               </label>
               <label class="block space-y-1">
-                <span class="text-xs text-emerald-200">AI Thinking Speed</span>
+                <span class="text-xs text-emerald-200">${escapeHtml(t('aiThinkingSpeed'))}</span>
                 <select onchange="${handler('aiSpeed', 'this.value')}"
                   class="w-full bg-emerald-900/90 border border-emerald-700 rounded-xl px-3 py-2 text-white text-xs sm:text-sm">
-                  ${Object.entries(AI_SPEEDS).map(([k, v]) => `<option value="${k}" ${cfg.aiSpeed === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                  ${Object.keys(AI_SPEEDS).map((k) => `<option value="${k}" ${cfg.aiSpeed === k ? 'selected' : ''}>${escapeHtml(speedLabels[k] || k)}</option>`).join('')}
                 </select>
               </label>
             </div>
             <div class="space-y-1.5">
-              <span class="text-xs text-emerald-200 block">Customize AI Opponent Names</span>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <span class="text-xs text-emerald-200 block">${escapeHtml(t('customizeAiNames'))}</span>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto thin-scroll pr-1">
                 ${Array.from({ length: aiCount }).map((_, idx) => `
-                  <input type="text" maxlength="14" value="${escapeHtml((cfg.aiNames && cfg.aiNames[idx]) || DEFAULT_AI_NAMES[idx % DEFAULT_AI_NAMES.length])}"
+                  <input type="text" maxlength="14" value="${escapeHtml((cfg.aiNames && cfg.aiNames[idx]) || (idx < DEFAULT_AI_NAMES.length ? DEFAULT_AI_NAMES[idx] : `AI ${idx + 1}`))}"
                     onchange="${nameHandler(idx)}"
                     placeholder="AI ${idx + 1}"
                     class="bg-emerald-900/80 border border-emerald-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-yellow-400" />
@@ -2438,35 +3080,34 @@
           <div class="space-y-4 text-sm">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label class="block space-y-1">
-                <span class="text-xs font-semibold text-emerald-200">Players (3–7)</span>
-                <select onchange="${handler('numPlayers', 'Number(this.value)')}"
-                  class="w-full bg-emerald-950 border border-emerald-700 rounded-xl px-3 py-2 text-white">
-                  ${[3, 4, 5, 6, 7].map((n) => `<option value="${n}" ${cfg.numPlayers === n ? 'selected' : ''}>${n} Players</option>`).join('')}
-                </select>
-              </label>
-
-              <label class="block space-y-1">
-                <span class="text-xs font-semibold text-emerald-200">Rounds (1–15)</span>
-                <input type="number" min="1" max="15" value="${cfg.totalRounds}"
-                  onchange="${handler('totalRounds', 'Math.max(1, Math.min(15, Number(this.value) || 7))')}"
+                <span class="text-xs font-semibold text-emerald-200">${escapeHtml(t('playersAny'))}</span>
+                <input type="number" min="3" value="${cfg.numPlayers}"
+                  onchange="${handler('numPlayers', 'Math.max(3, Number(this.value) || 4)')}"
                   class="w-full bg-emerald-950 border border-emerald-700 rounded-xl px-3 py-2 text-white" />
               </label>
 
               <label class="block space-y-1">
-                <span class="text-xs font-semibold text-emerald-200">Board Layout</span>
+                <span class="text-xs font-semibold text-emerald-200">${escapeHtml(t('roundsUnlimited'))}</span>
+                <input type="number" min="1" value="${cfg.totalRounds}"
+                  onchange="${handler('totalRounds', 'Math.max(1, Number(this.value) || 7)')}"
+                  class="w-full bg-emerald-950 border border-emerald-700 rounded-xl px-3 py-2 text-white" />
+              </label>
+
+              <label class="block space-y-1">
+                <span class="text-xs font-semibold text-emerald-200">${escapeHtml(t('boardLayout'))}</span>
                 <select onchange="${handler('boardOrientation', 'this.value')}"
                   class="w-full bg-emerald-950 border border-emerald-700 rounded-xl px-3 py-2 text-white">
-                  <option value="horizontal" ${cfg.boardOrientation === 'horizontal' ? 'selected' : ''}>Horizontal Rows</option>
-                  <option value="vertical" ${cfg.boardOrientation === 'vertical' ? 'selected' : ''}>Vertical Columns</option>
+                  <option value="horizontal" ${cfg.boardOrientation === 'horizontal' ? 'selected' : ''}>${escapeHtml(t('horizontalRows'))}</option>
+                  <option value="vertical" ${cfg.boardOrientation === 'vertical' ? 'selected' : ''}>${escapeHtml(t('verticalColumns'))}</option>
                 </select>
               </label>
             </div>
 
             <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-700/60 space-y-3">
               <label class="flex items-center justify-between cursor-pointer">
-                <div>
-                  <div class="font-bold text-yellow-200">Variant A: "I Will Win" Call</div>
-                  <div class="text-xs text-emerald-200/75">Predict your win at round start for minus bonus or positive penalty points.</div>
+                <div class="pr-2">
+                  <div class="font-bold text-yellow-200">${escapeHtml(t('variantATitle'))}</div>
+                  <div class="text-xs text-emerald-200/75">${escapeHtml(t('variantADesc'))}</div>
                 </div>
                 <input type="checkbox" ${cfg.winCallVariant ? 'checked' : ''}
                   onchange="${handler('winCallVariant', 'this.checked')}"
@@ -2475,13 +3116,13 @@
               ${cfg.winCallVariant ? `
                 <div class="grid grid-cols-2 gap-3 pt-1">
                   <label class="block space-y-1">
-                    <span class="text-xs text-emerald-200">Win Bonus (negative)</span>
+                    <span class="text-xs text-emerald-200">${escapeHtml(t('winBonusNeg'))}</span>
                     <input type="number" max="0" step="5" value="${cfg.winCallBonus}"
                       onchange="${handler('winCallBonus', 'Math.min(0, Number(this.value))')}"
                       class="w-full bg-emerald-900/80 border border-emerald-700 rounded-lg px-2.5 py-1.5 text-white text-sm" />
                   </label>
                   <label class="block space-y-1">
-                    <span class="text-xs text-emerald-200">Loss Penalty (positive)</span>
+                    <span class="text-xs text-emerald-200">${escapeHtml(t('lossPenaltyPos'))}</span>
                     <input type="number" min="0" step="5" value="${cfg.winCallPenalty}"
                       onchange="${handler('winCallPenalty', 'Math.max(0, Number(this.value))')}"
                       class="w-full bg-emerald-900/80 border border-emerald-700 rounded-lg px-2.5 py-1.5 text-white text-sm" />
@@ -2492,9 +3133,9 @@
 
             <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-700/60 space-y-3">
               <label class="flex items-center justify-between cursor-pointer">
-                <div>
-                  <div class="font-bold text-yellow-200">Variant B: Luck-Based Joker Override</div>
-                  <div class="text-xs text-emerald-200/75">Place a Joker on a blocked slot to discard that card from whoever holds it.</div>
+                <div class="pr-2">
+                  <div class="font-bold text-yellow-200">${escapeHtml(t('variantBTitle'))}</div>
+                  <div class="text-xs text-emerald-200/75">${escapeHtml(t('variantBDesc'))}</div>
                 </div>
                 <input type="checkbox" ${cfg.jokerVariant ? 'checked' : ''}
                   onchange="${handler('jokerVariant', 'this.checked')}"
@@ -2502,11 +3143,11 @@
               </label>
               ${cfg.jokerVariant ? `
                 <div class="flex items-center gap-4 pt-1 text-xs flex-wrap">
-                  <span class="text-emerald-200">Jokers in Deck:</span>
+                  <span class="text-emerald-200">${escapeHtml(t('jokersInDeck'))}</span>
                   ${[1, 2, 3].map((n) => `
                     <label class="flex items-center gap-1.5 cursor-pointer">
                       <input type="radio" name="jokerCount" value="${n}" ${cfg.jokerCount === n ? 'checked' : ''}
-                        onchange="${handler('jokerCount', n)}" class="accent-yellow-400" /> ${n} ${n === 1 ? 'Joker' : 'Jokers'}
+                        onchange="${handler('jokerCount', n)}" class="accent-yellow-400" /> ${n} ${escapeHtml(n === 1 ? t('jokerWord') : t('jokersWord'))}
                     </label>
                   `).join('')}
                 </div>
@@ -2514,9 +3155,9 @@
             </div>
 
             <label class="flex items-center justify-between p-3 rounded-xl bg-emerald-950/60 border border-emerald-700/60 cursor-pointer">
-              <div>
-                <div class="font-semibold text-emerald-100">Count J / Q / K as 10 Points</div>
-                <div class="text-xs text-emerald-200/75">Off = J(11), Q(12), K(13). On = J/Q/K all 10 points.</div>
+              <div class="pr-2">
+                <div class="font-semibold text-emerald-100">${escapeHtml(t('faceCardsTenTitle'))}</div>
+                <div class="text-xs text-emerald-200/75">${escapeHtml(t('faceCardsTenDesc'))}</div>
               </div>
               <input type="checkbox" ${cfg.faceCardsTen ? 'checked' : ''}
                 onchange="${handler('faceCardsTen', 'this.checked')}"
@@ -2535,30 +3176,30 @@
             : `app.gotuConfig.${key} = ${valExpr}; app.render();`;
 
         const variants = [
-          { id: 'classic_gotu', title: 'Classic Gotu Chor', desc: '1 Jack removed (51 cards). Unpaired Jack loses.' },
-          { id: 'single_jack', title: 'Single Jack Chor', desc: '3 Jacks removed (49 cards). Only J♥ remains.' },
-          { id: 'one_joker', title: '1-Joker Chor', desc: 'All 4 Jacks + 1 Joker (53 cards). Lone Joker loses.' },
-          { id: 'three_jokers', title: '3-Jokers Chor', desc: 'All 4 Jacks + 3 Jokers (55 cards). 2 Jokers pair; 1 loses.' }
+          { id: 'classic_gotu', title: t('classicGotu'), desc: t('classicGotuDesc') },
+          { id: 'single_jack', title: t('singleJack'), desc: t('singleJackDesc') },
+          { id: 'one_joker', title: t('oneJoker'), desc: t('oneJokerDesc') },
+          { id: 'three_jokers', title: t('threeJokers'), desc: t('threeJokersDesc') }
         ];
 
         return `
           <div class="space-y-4 text-sm">
             <label class="block space-y-1">
-              <span class="text-xs font-semibold text-emerald-200">Number of Players (2–6)</span>
+              <span class="text-xs font-semibold text-emerald-200">${escapeHtml(t('numPlayers2to6'))}</span>
               <select onchange="${handler('numPlayers', 'Number(this.value)')}"
                 class="w-full bg-emerald-950 border border-emerald-700 rounded-xl px-3 py-2 text-white">
-                ${[2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${cfg.numPlayers === n ? 'selected' : ''}>${n} Players</option>`).join('')}
+                ${[2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${cfg.numPlayers === n ? 'selected' : ''}>${n} ${escapeHtml(t('playersWord'))}</option>`).join('')}
               </select>
             </label>
 
             <div class="space-y-1.5">
-              <span class="text-xs font-semibold text-emerald-200">Deck Variant</span>
+              <span class="text-xs font-semibold text-emerald-200">${escapeHtml(t('deckVariant'))}</span>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${variants.map((v) => `
                   <button type="button" onclick="${handler('gotuVariant', `'${v.id}'`)}"
                     class="p-3 rounded-xl border text-left transition ${cfg.gotuVariant === v.id ? 'bg-yellow-400/20 border-yellow-400 text-yellow-100' : 'bg-emerald-950/60 border-emerald-700 text-emerald-200'}">
-                    <div class="font-bold text-sm">${v.title}</div>
-                    <div class="text-[11px] opacity-80 mt-0.5">${v.desc}</div>
+                    <div class="font-bold text-sm">${escapeHtml(v.title)}</div>
+                    <div class="text-[11px] opacity-80 mt-0.5">${escapeHtml(v.desc)}</div>
                   </button>
                 `).join('')}
               </div>
@@ -2567,8 +3208,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <label class="flex items-center justify-between p-3 rounded-xl bg-emerald-950/60 border border-emerald-700/60 cursor-pointer">
                 <div class="pr-2">
-                  <div class="font-semibold text-emerald-100 text-xs sm:text-sm">Same-Color Pairs Only</div>
-                  <div class="text-[11px] text-emerald-200/75">Red with red, black with black.</div>
+                  <div class="font-semibold text-emerald-100 text-xs sm:text-sm">${escapeHtml(t('sameColorPairs'))}</div>
+                  <div class="text-[11px] text-emerald-200/75">${escapeHtml(t('sameColorPairsDesc'))}</div>
                 </div>
                 <input type="checkbox" ${cfg.sameColorPairs ? 'checked' : ''}
                   onchange="${handler('sameColorPairs', 'this.checked')}"
@@ -2577,8 +3218,8 @@
 
               <label class="flex items-center justify-between p-3 rounded-xl bg-emerald-950/60 border border-emerald-700/60 cursor-pointer">
                 <div class="pr-2">
-                  <div class="font-semibold text-emerald-100 text-xs sm:text-sm">Auto-Pair Cards</div>
-                  <div class="text-[11px] text-emerald-200/75">Off = Manual pair matching (recommended).</div>
+                  <div class="font-semibold text-emerald-100 text-xs sm:text-sm">${escapeHtml(t('autoPairCards'))}</div>
+                  <div class="text-[11px] text-emerald-200/75">${escapeHtml(t('autoPairDesc'))}</div>
                 </div>
                 <input type="checkbox" ${cfg.autoPair ? 'checked' : ''}
                   onchange="${handler('autoPair', 'this.checked')}"
@@ -2600,30 +3241,30 @@
           <div class="max-w-4xl mx-auto w-full space-y-5">
             <div class="felt-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Online Multiplayer Lobby</div>
-                <h2 class="text-2xl font-extrabold text-yellow-300">${isBadam ? 'Badam Satti' : 'Gotu Chor'}</h2>
-                <p class="text-[11px] text-emerald-200/80 mt-0.5">Your ID: <span class="font-mono text-emerald-100">${escapeHtml(this.getMyId())}</span></p>
+                <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">${escapeHtml(t('onlineLobby'))}</div>
+                <h2 class="text-2xl font-extrabold text-yellow-300">${escapeHtml(isBadam ? t('badamTitle') : t('gotuShort'))}</h2>
+                <p class="text-[11px] text-emerald-200/80 mt-0.5">${escapeHtml(t('yourId'))} <span class="font-mono text-emerald-100">${escapeHtml(this.getMyId())}</span></p>
               </div>
               <div class="flex items-center gap-2 bg-emerald-950/90 border border-yellow-400/50 rounded-xl px-4 py-2">
                 <div>
-                  <div class="text-[10px] uppercase text-emerald-300">Room Code</div>
+                  <div class="text-[10px] uppercase text-emerald-300">${escapeHtml(t('roomCode'))}</div>
                   <div class="text-2xl font-mono font-extrabold tracking-widest text-yellow-300">${s.code}</div>
                 </div>
                 <button onclick="app.copyRoomCode('${s.code}')" class="ml-2 px-3 py-1.5 rounded-lg bg-yellow-400/20 hover:bg-yellow-400/30 text-yellow-200 text-xs font-bold">
-                  Copy
+                  ${escapeHtml(t('copy'))}
                 </button>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div class="felt-panel rounded-2xl p-5 space-y-3">
-                <h3 class="text-base font-bold text-yellow-300">Joined Players (${s.players.length})</h3>
-                <div class="space-y-2">
+                <h3 class="text-base font-bold text-yellow-300">${escapeHtml(t('joinedPlayers'))} (${s.players.length})</h3>
+                <div class="space-y-2 max-h-64 overflow-y-auto thin-scroll pr-1">
                   ${s.players.map((p, idx) => `
                     <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-950/70 border border-emerald-700/60">
                       <span class="font-semibold text-sm">${idx + 1}. ${escapeHtml(p.name)}</span>
                       <span class="text-xs px-2 py-0.5 rounded-full ${p.id === s.hostId ? 'bg-yellow-400/25 text-yellow-200' : 'bg-emerald-800 text-emerald-200'}">
-                        ${p.id === s.hostId ? 'Host' : 'Player'}
+                        ${escapeHtml(p.id === s.hostId ? t('host') : t('player'))}
                       </span>
                     </div>
                   `).join('')}
@@ -2631,19 +3272,19 @@
                 ${isHost ? `
                   <div class="pt-3 flex flex-col gap-2">
                     <button onclick="app.startOnlineMatch(false)" class="gold-btn py-2.5 rounded-xl text-sm">
-                      Start with Joined Players
+                      ${escapeHtml(t('startJoined'))}
                     </button>
                     <button onclick="app.startOnlineMatch(true)" class="py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-600 text-white transition">
-                      Fill Empty Seats with AI &amp; Start
+                      ${escapeHtml(t('fillAiStart'))}
                     </button>
                   </div>
                 ` : `
-                  <p class="text-xs text-emerald-200/80 pt-2">Waiting for the host to start the match...</p>
+                  <p class="text-xs text-emerald-200/80 pt-2">${escapeHtml(t('waitingHostStart'))}</p>
                 `}
               </div>
 
               <div class="felt-panel rounded-2xl p-5 space-y-3">
-                <h3 class="text-base font-bold text-yellow-300">Match Settings ${isHost ? '' : '(Host Controlled)'}</h3>
+                <h3 class="text-base font-bold text-yellow-300">${escapeHtml(t('matchSettings'))} ${isHost ? '' : escapeHtml(t('hostControlled'))}</h3>
                 <div class="${isHost ? '' : 'pointer-events-none opacity-80'}">
                   ${isBadam ? this.renderBadamSettingsForm(s.settings, true) : this.renderGotuSettingsForm(s.settings, true)}
                 </div>
@@ -2661,7 +3302,7 @@
         document.execCommand('copy');
         temp.remove();
         audioEngine.play('click');
-        this.toast(`Room code ${code} copied!`, 'success');
+        this.toast(t('codeCopied', { code }), 'success');
       },
 
       renderBadamGame() {
@@ -2674,33 +3315,34 @@
         const validSlots = this.selectedJokerId ? getValidBoardSlots(round.board, round.mustPlaySevenHearts) : [];
         const validSlotKeys = new Set(validSlots.map((sl) => `${sl.suit}-${sl.rank}`));
         const hasAnyPlayable = myHand.some((c) => isCardPlayableBadam(c, round.board, round.mustPlaySevenHearts));
+        const diffLabels = t('diffLabels');
 
         return `
           <div class="flex flex-col gap-3 flex-1">
             <div class="felt-panel rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-extrabold text-yellow-300">Badam Satti</span>
+                <span class="font-extrabold text-yellow-300">${escapeHtml(t('badamTitle'))}</span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-900 border border-emerald-600/60 font-semibold text-xs">
-                  Round ${round.roundNumber}/${s.settings.totalRounds}
+                  ${escapeHtml(t('round'))} ${round.roundNumber}/${s.settings.totalRounds}
                 </span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-700/60 text-[11px] text-emerald-200">
-                  AI: ${escapeHtml(s.settings.aiDifficulty || 'Medium')}
+                  AI: ${escapeHtml(diffLabels[s.settings.aiDifficulty || 'Medium'] || (s.settings.aiDifficulty || 'Medium'))}
                 </span>
-                ${this.roomCode ? `<span class="font-mono px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-200 text-xs">Room: ${this.roomCode}</span>` : ''}
+                ${this.roomCode ? `<span class="font-mono px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-200 text-xs">${escapeHtml(t('room'))} ${this.roomCode}</span>` : ''}
               </div>
               <div class="flex items-center gap-2">
                 <button onclick="app.toggleBoardOrientation()"
                   class="px-2.5 py-1 rounded-lg bg-emerald-800/90 hover:bg-emerald-700 border border-yellow-400/40 text-yellow-200 font-bold text-xs transition">
-                  ${this.boardOrientation === 'horizontal' ? '⇅ Vertical View' : '⇄ Horizontal View'}
+                  ${escapeHtml(this.boardOrientation === 'horizontal' ? t('verticalView') : t('horizontalView'))}
                 </button>
                 <button onclick="app.showScoreboardModal = !app.showScoreboardModal; app.render();"
                   class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/40 font-semibold text-xs">
-                  Scoreboard
+                  ${escapeHtml(t('scoreboard'))}
                 </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-${Math.min(s.players.length, 7)} gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
               ${s.players.map((p, idx) => {
                 const isTurn = round.phase === 'playing' && idx === round.turnIndex;
                 const isThinking = this.aiThinkingPlayerId === p.id;
@@ -2716,9 +3358,9 @@
                       <span>W: <strong>${p.wins || 0}</strong> • Pts: <strong>${p.totalPoints || 0}</strong></span>
                       ${isThinking ? `
                         <span class="flex items-center gap-1 text-[10px] font-bold text-yellow-300">
-                          Thinking <span class="thinking-dots"><span></span><span></span><span></span></span>
+                          ${escapeHtml(t('thinking'))} <span class="thinking-dots"><span></span><span></span><span></span></span>
                         </span>
-                      ` : (called ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px]">CALL</span>` : '')}
+                      ` : (called ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px]">${escapeHtml(t('callBadge'))}</span>` : '')}
                     </div>
                   </div>
                 `;
@@ -2731,22 +3373,22 @@
 
             ${round.phase === 'win_call' ? `
               <div class="felt-panel rounded-2xl p-4 border-2 border-yellow-400 text-center space-y-3 pop-in">
-                <h3 class="text-base sm:text-lg font-extrabold text-yellow-300">Win Call Phase — Inspect Your Hand Below</h3>
+                <h3 class="text-base sm:text-lg font-extrabold text-yellow-300">${escapeHtml(t('winCallPhase'))}</h3>
                 <p class="text-xs sm:text-sm text-emerald-100">
-                  Calling "I Will Win!" gives <strong>${s.settings.winCallBonus} pts</strong> if you finish 1st, or <strong>+${s.settings.winCallPenalty} pts</strong> penalty if you lose.
+                  ${escapeHtml(t('winCallInfo', { bonus: s.settings.winCallBonus, penalty: s.settings.winCallPenalty }))}
                 </p>
                 ${round.winCalls[myId] === null ? `
                   <div class="flex flex-wrap justify-center gap-3">
                     <button onclick="app.submitWinCall(true)" class="gold-btn px-5 py-2.5 rounded-xl text-sm">
-                      I Will Win! (${s.settings.winCallBonus} / +${s.settings.winCallPenalty})
+                      ${escapeHtml(t('iWillWin'))} (${s.settings.winCallBonus} / +${s.settings.winCallPenalty})
                     </button>
                     <button onclick="app.submitWinCall(false)" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/40 text-white">
-                      No Call
+                      ${escapeHtml(t('noCall'))}
                     </button>
                   </div>
                 ` : `
                   <div class="text-sm font-bold text-emerald-300">
-                    You chose: ${round.winCalls[myId] ? 'I Will Win!' : 'No Call'}. Waiting for other players...
+                    ${escapeHtml(t('youChoseWait', { choice: round.winCalls[myId] ? t('iWillWin') : t('noCall') }))}
                   </div>
                 `}
               </div>
@@ -2761,19 +3403,19 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs sm:text-sm font-bold ${isMyTurn ? 'text-yellow-300' : 'text-emerald-200'}">
                   ${round.phase === 'playing'
-                    ? (isMyTurn ? 'Your Turn — Tap a highlighted card to play' : `Waiting for ${escapeHtml(activePlayer?.name || '')}...`)
-                    : 'Your Hand'}
+                    ? (isMyTurn ? escapeHtml(t('yourTurnPlay')) : escapeHtml(t('waitingFor', { name: activePlayer?.name || '' })))
+                    : escapeHtml(t('yourHand'))}
                 </div>
                 <div class="flex items-center gap-2">
                   ${this.selectedJokerId ? `
                     <button onclick="app.selectedJokerId = null; app.render();"
                       class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-700 hover:bg-purple-600 text-white">
-                      Cancel Joker
+                      ${escapeHtml(t('cancelJoker'))}
                     </button>
                   ` : ''}
                   ${isMyTurn && !hasAnyPlayable ? `
                     <button onclick="app.passBadamTurn()" class="gold-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm">
-                      Pass Turn
+                      ${escapeHtml(t('passTurn'))}
                     </button>
                   ` : ''}
                 </div>
@@ -2910,11 +3552,11 @@
             <div class="felt-panel rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto pop-in">
               <div class="text-center space-y-1">
                 <h2 class="text-xl sm:text-2xl font-extrabold text-yellow-300">
-                  ${isMatchOver ? `🏆 Match Complete — ${escapeHtml(champion.name)} Wins!` : `Round ${round.roundNumber} Complete`}
+                  ${isMatchOver ? escapeHtml(t('matchComplete', { name: champion.name })) : escapeHtml(t('roundComplete', { num: round.roundNumber }))}
                 </h2>
                 ${isMatchOver ? `
                   <p class="text-xs sm:text-sm text-emerald-200">
-                    Most Rounds Won (${champion.wins}), tie-breaker Least Total Points (${champion.totalPoints}).
+                    ${escapeHtml(t('matchTieInfo', { wins: champion.wins, pts: champion.totalPoints }))}
                   </p>
                 ` : ''}
               </div>
@@ -2923,11 +3565,11 @@
                 <table class="w-full text-xs sm:text-sm text-left border-collapse">
                   <thead>
                     <tr class="border-b border-yellow-500/30 text-yellow-200">
-                      <th class="py-2 pr-2">Player</th>
-                      <th class="py-2 px-2 text-center">Cards Left</th>
-                      <th class="py-2 px-2 text-center">Round Pts</th>
-                      <th class="py-2 px-2 text-center">Wins</th>
-                      <th class="py-2 pl-2 text-right">Total Pts</th>
+                      <th class="py-2 pr-2">${escapeHtml(t('colPlayer'))}</th>
+                      <th class="py-2 px-2 text-center">${escapeHtml(t('colCardsLeft'))}</th>
+                      <th class="py-2 px-2 text-center">${escapeHtml(t('colRoundPts'))}</th>
+                      <th class="py-2 px-2 text-center">${escapeHtml(t('colWins'))}</th>
+                      <th class="py-2 pl-2 text-right">${escapeHtml(t('colTotalPts'))}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2936,7 +3578,7 @@
                         <td class="py-2 pr-2">
                           ${escapeHtml(row.name)}
                           ${row.isWinner ? '<span class="ml-1 text-yellow-300">★</span>' : ''}
-                          ${row.called ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">CALL</span>' : ''}
+                          ${row.called ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">${escapeHtml(t('callBadge'))}</span>` : ''}
                         </td>
                         <td class="py-2 px-2 text-center">${row.remainingCount}</td>
                         <td class="py-2 px-2 text-center">
@@ -2953,13 +3595,13 @@
 
               <div class="flex justify-end gap-3 pt-2">
                 ${isMatchOver ? `
-                  <button onclick="app.goHome()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">Back to Home</button>
+                  <button onclick="app.goHome()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">${escapeHtml(t('backToHome'))}</button>
                 ` : (canAdvance ? `
                   <button onclick="app.nextBadamRound()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">
-                    Start Round ${round.roundNumber + 1}
+                    ${escapeHtml(t('startRound', { num: round.roundNumber + 1 }))}
                   </button>
                 ` : `
-                  <span class="text-xs text-emerald-200 self-center">Waiting for host to start next round...</span>
+                  <span class="text-xs text-emerald-200 self-center">${escapeHtml(t('waitingHostNext'))}</span>
                 `)}
               </div>
             </div>
@@ -2973,10 +3615,10 @@
           <div class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div class="felt-panel rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl pop-in">
               <div class="flex items-center justify-between">
-                <h3 class="text-lg font-extrabold text-yellow-300">Live Standings</h3>
+                <h3 class="text-lg font-extrabold text-yellow-300">${escapeHtml(t('liveStandings'))}</h3>
                 <button onclick="app.showScoreboardModal = false; app.render();" class="text-xl font-bold px-2">&times;</button>
               </div>
-              <div class="space-y-2 text-sm">
+              <div class="space-y-2 text-sm max-h-72 overflow-y-auto thin-scroll pr-1">
                 ${standings.map((p, idx) => `
                   <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-950/75 border border-emerald-700/60">
                     <span><strong>#${idx + 1}</strong> ${escapeHtml(p.name)}</span>
@@ -2984,7 +3626,7 @@
                   </div>
                 `).join('')}
               </div>
-              <p class="text-[11px] text-emerald-200/75">Ranked by Most Rounds Won, then Least Total Points.</p>
+              <p class="text-[11px] text-emerald-200/75">${escapeHtml(t('standingsNote'))}</p>
             </div>
           </div>
         `;
@@ -3000,14 +3642,15 @@
         const nextIdx = isMyTurn ? getNextActivePlayerIndex(s.players, round.hands, round.turnIndex) : -1;
         const targetPlayer = nextIdx !== -1 ? s.players[nextIdx] : null;
         const canAdvance = this.mode === 'offline' || s.hostId === myId;
+        const diffLabels = t('diffLabels');
 
         const variantNames = {
-          classic_gotu: 'Classic Gotu Chor',
-          single_jack: 'Single Jack Chor',
-          one_joker: '1-Joker Chor',
-          three_jokers: '3-Jokers Chor'
+          classic_gotu: t('classicGotu'),
+          single_jack: t('singleJack'),
+          one_joker: t('oneJoker'),
+          three_jokers: t('threeJokers')
         };
-        const modeTitle = variantNames[s.settings.gotuVariant] || 'Gotu Chor';
+        const modeTitle = variantNames[s.settings.gotuVariant] || t('gotuShort');
         const isInitialClear = round.phase === 'initial_clear' && !round.clearedInitial[myId];
         const isMatchingAfterPick = isMyTurn && round.turnStage === 'match_after_pick';
         const canTapCards = isInitialClear || isMatchingAfterPick;
@@ -3016,21 +3659,21 @@
           <div class="flex flex-col gap-3 flex-1">
             <div class="felt-panel rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-extrabold text-yellow-300">${modeTitle}</span>
+                <span class="font-extrabold text-yellow-300">${escapeHtml(modeTitle)}</span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-900 border border-emerald-600/60 font-semibold text-xs">
-                  Round ${round.roundNumber}
+                  ${escapeHtml(t('round'))} ${round.roundNumber}
                 </span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-700/60 text-[11px] text-emerald-200">
-                  AI: ${escapeHtml(s.settings.aiDifficulty || 'Medium')}
+                  AI: ${escapeHtml(diffLabels[s.settings.aiDifficulty || 'Medium'] || (s.settings.aiDifficulty || 'Medium'))}
                 </span>
-                ${this.roomCode ? `<span class="font-mono px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-200 text-xs">Room: ${this.roomCode}</span>` : ''}
+                ${this.roomCode ? `<span class="font-mono px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-200 text-xs">${escapeHtml(t('room'))} ${this.roomCode}</span>` : ''}
               </div>
               <div class="text-xs text-emerald-200">
-                ${s.settings.sameColorPairs ? 'Same Color + Rank' : 'Any Same Rank'}
+                ${escapeHtml(s.settings.sameColorPairs ? t('sameColorRank') : t('anySameRank'))}
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-${Math.min(s.players.length, 6)} gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               ${s.players.map((p, idx) => {
                 const count = (round.hands[p.id] || []).length;
                 const isSafe = count === 0 && round.phase !== 'initial_clear';
@@ -3041,15 +3684,15 @@
                     <div class="flex items-center justify-between gap-1">
                       <span class="font-bold text-xs sm:text-sm truncate ${p.id === myId ? 'text-yellow-200' : 'text-white'}">${escapeHtml(p.name)}</span>
                       ${isSafe
-                        ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950">SAFE!</span>`
+                        ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950">${escapeHtml(t('safeBadge'))}</span>`
                         : `<span class="text-xs font-mono px-1.5 py-0.5 rounded bg-black/35">${count}🃏</span>`
                       }
                     </div>
                     <div class="flex items-center justify-between mt-1 text-[11px] text-emerald-200/80">
-                      <span>Chor: <strong class="text-rose-300">${p.chorCount || 0}</strong></span>
+                      <span>${escapeHtml(t('chorLabel'))} <strong class="text-rose-300">${p.chorCount || 0}</strong></span>
                       ${isThinking ? `
                         <span class="flex items-center gap-1 text-[10px] font-bold text-yellow-300">
-                          Thinking <span class="thinking-dots"><span></span><span></span><span></span></span>
+                          ${escapeHtml(t('thinking'))} <span class="thinking-dots"><span></span><span></span><span></span></span>
                         </span>
                       ` : ''}
                     </div>
@@ -3065,57 +3708,57 @@
             <div class="felt-panel rounded-2xl p-4 sm:p-5 flex-1 flex flex-col items-center justify-center gap-4 min-h-[190px]">
               ${round.phase === 'initial_clear' ? `
                 <div class="text-center space-y-3 max-w-lg pop-in">
-                  <h3 class="text-lg sm:text-xl font-extrabold text-yellow-300">Initial Pair Clearing</h3>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-yellow-300">${escapeHtml(t('initialPairTitle'))}</h3>
                   <p class="text-xs sm:text-sm text-emerald-100">
-                    Tap any 2 matching cards in your hand below, then tap <strong>Discard Pair</strong>. When all pairs are cleared, tap <strong>Done Clearing Pairs</strong>.
+                    ${escapeHtml(t('initialPairDesc'))}
                   </p>
                   ${isInitialClear ? `
                     <div class="flex flex-wrap justify-center gap-2 pt-1">
                       <button onclick="app.autoClearMyInitialPairs()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/40 text-emerald-100">
-                        Auto-Clear Remaining
+                        ${escapeHtml(t('autoClearRemaining'))}
                       </button>
                       <button onclick="app.doneInitialPairClearing()" class="gold-btn px-5 py-2 rounded-xl text-sm">
-                        Done Clearing Pairs
+                        ${escapeHtml(t('doneClearingPairs'))}
                       </button>
                     </div>
-                  ` : `<div class="text-sm font-bold text-emerald-300">Waiting for other players to finish clearing pairs...</div>`}
+                  ` : `<div class="text-sm font-bold text-emerald-300">${escapeHtml(t('waitingInitialClear'))}</div>`}
                 </div>
               ` : round.phase === 'round_over' ? `
                 <div class="text-center space-y-3 pop-in">
                   <div class="text-4xl">${(s.settings.gotuVariant === 'one_joker' || s.settings.gotuVariant === 'three_jokers') ? '🃏' : '👑'}</div>
                   <h3 class="text-2xl font-extrabold text-yellow-300">
-                    ${escapeHtml((s.players.find((p) => p.id === round.loserId)?.name) || '')} is the ${modeTitle}!
+                    ${escapeHtml(t('isTheChor', { name: (s.players.find((p) => p.id === round.loserId)?.name) || '', title: modeTitle }))}
                   </h3>
                   <div class="pt-2">
                     ${canAdvance ? `
                       <button onclick="app.nextGotuRound()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">
-                        Play Next Round
+                        ${escapeHtml(t('playNextRound'))}
                       </button>
-                    ` : `<span class="text-xs text-emerald-200">Waiting for host to start the next round...</span>`}
+                    ` : `<span class="text-xs text-emerald-200">${escapeHtml(t('waitingHostNext'))}</span>`}
                   </div>
                 </div>
               ` : isMatchingAfterPick ? `
                 <div class="text-center space-y-3 pop-in">
                   <div class="inline-block px-4 py-2 rounded-2xl bg-yellow-400/20 border-2 border-yellow-400 text-yellow-200 font-extrabold text-base sm:text-lg shadow-lg">
-                    You picked ${escapeHtml(round.pickedCardLabel || '')} from ${escapeHtml(round.pickedFromName || '')}!
+                    ${escapeHtml(t('youPickedFrom', { card: round.pickedCardLabel || '', name: round.pickedFromName || '' }))}
                   </div>
                   <p class="text-xs sm:text-sm text-emerald-100">
-                    Check your hand below (marked with <strong>NEW</strong>). If it pairs with a card, select both and tap <strong>Discard Pair</strong>, then tap <strong>End Turn</strong>.
+                    ${escapeHtml(t('afterPickDesc'))}
                   </p>
                   <button onclick="app.endMyGotuTurn()" class="gold-btn px-6 py-2.5 rounded-xl text-sm">
-                    End Turn
+                    ${escapeHtml(t('endTurn'))}
                   </button>
                 </div>
               ` : isMyTurn && targetPlayer ? `
                 <div class="text-center space-y-3 w-full">
                   <div class="text-sm sm:text-base font-bold text-yellow-300">
-                    Your Turn! Pick 1 hidden card from ${escapeHtml(targetPlayer.name)}
+                    ${escapeHtml(t('yourTurnPick', { name: targetPlayer.name }))}
                   </div>
                   <div class="flex flex-wrap justify-center gap-2 pt-2">
                     ${(round.hands[targetPlayer.id] || []).map((_, idx) => `
                       <div onclick="app.pickGotuCard('${targetPlayer.id}', ${idx})"
                         class="card-back pickable flex items-center justify-center text-xs font-bold text-white/80"
-                        title="Pick card #${idx + 1}">
+                        title="#${idx + 1}">
                         ?
                       </div>
                     `).join('')}
@@ -3124,9 +3767,9 @@
               ` : `
                 <div class="text-center space-y-2 text-emerald-200">
                   <div class="text-base font-bold text-yellow-200">
-                    ${activePlayer ? `${escapeHtml(activePlayer.name)}'s Turn` : 'Round in progress'}
+                    ${activePlayer ? escapeHtml(t('playersTurn', { name: activePlayer.name })) : escapeHtml(t('roundInProgress'))}
                   </div>
-                  <p class="text-xs">Drawing a hidden card from the next active player...</p>
+                  <p class="text-xs">${escapeHtml(t('drawingHidden'))}</p>
                 </div>
               `}
             </div>
@@ -3134,7 +3777,7 @@
             <div class="felt-panel rounded-2xl p-3 sm:p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs sm:text-sm font-bold text-emerald-100">
-                  Your Hand (${myHand.length} ${myHand.length === 1 ? 'card' : 'cards'})
+                  ${escapeHtml(t('yourHand'))} (${myHand.length} ${escapeHtml(myHand.length === 1 ? t('cardWord') : t('cardsWord'))})
                 </span>
                 <div class="flex items-center gap-2">
                   ${(() => {
@@ -3145,14 +3788,14 @@
                     return `
                       <button onclick="app.discardSelectedGotuPair()" ${pairReady ? '' : 'disabled'}
                         class="gold-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm">
-                        Discard Pair
+                        ${escapeHtml(t('discardPair'))}
                       </button>
                     `;
                   })()}
                   ${myHand.length > 1 ? `
                     <button onclick="app.shuffleMyGotuHand()"
                       class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/40 text-yellow-200 transition">
-                      Shuffle My Hand
+                      ${escapeHtml(t('shuffleHand'))}
                     </button>
                   ` : ''}
                 </div>
@@ -3160,7 +3803,7 @@
 
               ${myHand.length === 0 ? `
                 <div class="text-center py-4 text-sm font-bold text-emerald-300">
-                  You are Safe! Watching the remaining players finish the round.
+                  ${escapeHtml(t('youAreSafe'))}
                 </div>
               ` : `
                 <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2 pt-2">
@@ -3173,7 +3816,7 @@
                       : `playing-card ${SUIT_COLOR[card.suit]} ${canTapCards ? 'cursor-pointer' : ''} ${isSelected ? 'selected-card' : ''} ${isInvalid ? 'invalid-shake' : ''}`;
                     return `
                       <div class="${cls}" onclick="${canTapCards ? `app.toggleGotuCardSelection('${card.id}')` : ''}">
-                        ${isNew ? `<span class="new-badge">NEW</span>` : ''}
+                        ${isNew ? `<span class="new-badge">${escapeHtml(t('newBadge'))}</span>` : ''}
                         <div class="text-xs sm:text-sm font-extrabold leading-none">
                           ${card.type === 'joker' ? 'JKR' : RANK_LABEL[card.rank]}
                         </div>
